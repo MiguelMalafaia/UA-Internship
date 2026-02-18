@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sobre Nós | Eng. Computacional</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --curso-green: #218838;
+            --curso-green-dark: #19692c;
+            --curso-green-light: #e8f5e9;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #2d3436;
+            background-color: #f8f9fa;
+        }
+
+        .navbar {
+            background: rgba(33, 136, 56, 0.95) !important;
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .about-card {
+            border: none;
+            border-radius: 24px;
+            background: white;
+        }
+
+        .video-container {
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .feature-icon {
+            font-size: 1.5rem;
+            color: var(--curso-green);
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-dark shadow-sm mb-5">
+        <div class="container d-flex justify-content-between">
+            <a class="navbar-brand fw-bold" href="{% url 'home' %}">Portal de Estágios</a>
+            <div class="navbar-nav">
+                <a class="nav-link text-white fw-bold" href="{% url 'home' %}">⬅ Voltar ao Portal</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mb-5 fade-in">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+
+                <div class="card about-card shadow-sm p-4 p-md-5">
+                    <h1 class="fw-bold mb-4" style="color: var(--curso-green);">Sobre Engenharia Computacional</h1>
+
+                    <p class="lead text-secondary mb-5">
+                        A Engenharia Computacional na Universidade de Aveiro é uma formação única em Portugal, focada em
+                        resolver problemas complexos através da simulação e modelação computacional.
+                    </p>
+
+                    <div class="mb-5">
+                        <h5 class="fw-bold mb-3 text-dark">Conhece o curso em detalhe:</h5>
+                        <div class="ratio ratio-16x9 video-container">
+                            <iframe src="https://www.youtube.com/embed/ETr-Z8d83bA"
+                                title="Licenciatura em Engenharia Computacional - UA"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen></iframe>
+                        </div>
+                        <p class="text-muted small mt-2 text-center">
+                            Vídeo: Departamento de Física da UA
+                        </p>
+                    </div>
+
+                    <hr class="my-5 opacity-10">
+
+                    <div class="row g-4 mb-5">
+                        <div class="col-md-4">
+                            <div class="p-4 border rounded-4 bg-light h-100">
+                                <div class="feature-icon">🤖</div>
+                                <h5 class="fw-bold">IA & Machine Learning</h5>
+                                <p class="small text-muted mb-0">Domínio de ferramentas modernas de Inteligência
+                                    Artificial e algoritmos avançados.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-4 border rounded-4 bg-light h-100">
+                                <div class="feature-icon">📈</div>
+                                <h5 class="fw-bold">Modelação</h5>
+                                <p class="small text-muted mb-0">Único curso em Portugal a formar profissionais em
+                                    simulação e modelação de processos.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-4 border rounded-4 bg-light h-100">
+                                <div class="feature-icon">💻</div>
+                                <h5 class="fw-bold">Programação</h5>
+                                <p class="small text-muted mb-0">Sólidas bases em Python, C++, Java e SQL para
+                                    aplicações industriais e científicas.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center p-5 rounded-4 border shadow-sm"
+                        style="background-color: var(--curso-green-light);">
+                        <h4 class="fw-bold text-success mb-3">Queres saber mais sobre o curso?</h4>
+                        <p class="mb-4 text-secondary">Consulta o plano de estudos detalhado e requisitos oficiais no
+                            portal da UA.</p>
+                        <a href="https://www.ua.pt/pt/curso/477" target="_blank"
+                            class="btn btn-success btn-lg rounded-pill px-5 shadow fw-bold">
+                            🌐 Ver Página Oficial do Curso
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center mt-5 py-5 bg-white border-top shadow-sm">
+        <div class="container">
+            <p class="text-muted mb-3">Deseja anunciar uma vaga ou tem alguma sugestão?</p>
+            <div class="d-inline-block p-1 bg-light rounded-pill border">
+                <a href="mailto:filipecruz7@ua.pt" class="btn btn-success rounded-pill px-4 fw-bold">
+                    📧 Enviar Detalhes para filipecruz7@ua.pt
+                </a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+</html>
