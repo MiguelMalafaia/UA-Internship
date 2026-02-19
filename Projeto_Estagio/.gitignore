@@ -1,0 +1,19 @@
+# Ambiente Virtual (específico de cada PC)
+.venv/
+env/
+venv/
+ENV/
+
+# Base de dados (para não sobrescreverem as vagas um do outro)
+*.sqlite3
+
+# Imagens carregadas (logos das empresas)
+media/
+
+# Ficheiros temporários do Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Configurações do VS Code
+.vscode/

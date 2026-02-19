@@ -17,7 +17,5 @@ def main():
         ) from exc
     execute_from_command_line(sys.argv)
 
-    #macaquinho
-
-if __name__ == '__main__':
+if __name__ == 'p__main__':
     main()
