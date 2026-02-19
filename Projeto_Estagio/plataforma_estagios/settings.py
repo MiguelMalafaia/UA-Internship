@@ -122,3 +122,10 @@ import os
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+#Logins
+# Para onde ir após o Login
+LOGIN_REDIRECT_URL = 'home' 
+
+# Para onde ir após o Logout
+LOGOUT_REDIRECT_URL = 'login'
