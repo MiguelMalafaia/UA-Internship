@@ -20,9 +20,8 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
 from django.views.generic.base import RedirectView
-from vagas.views import lista_vagas, detalhe_vaga, sobre_nos, signup_view
 # Importamos todas as views necessárias da app vagas
-from vagas.views import lista_vagas, detalhe_vaga, sobre_nos, signup_view
+from vagas.views import lista_vagas, detalhe_vaga, sobre_nos, signup_view, signup_user, signup_empresa
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -35,8 +34,12 @@ urlpatterns = [
     path('sobre/', sobre_nos, name='sobre'),
     
     path('login/', auth_views.LoginView.as_view(), name='login'),
-    path('signup/', signup_view, name='signup'),
     path('accounts/', include('django.contrib.auth.urls')),
+    path('signup/', signup_view, name='signup'),
+    path('signup/candidato/', signup_user, name='signup_user'),
+    path('signup/empresa/', signup_empresa, name='signup_empresa'),
+    
+    
 ]
 
 # Servir ficheiros media durante o desenvolvimento

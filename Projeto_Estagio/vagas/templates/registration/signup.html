@@ -1,0 +1,36 @@
+{% extends 'base_generic.html' %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <h2 class="fw-bold mb-4">Criar nova conta</h2>
+    <p class="text-muted mb-5">Escolha o tipo de perfil para continuar o registo.</p>
+    
+    <div class="row justify-content-center gap-4 mb-5">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 p-4 h-100">
+                <div class="display-4 mb-3">🎓</div>
+                <h4>Candidato</h4>
+                <p class="small text-muted">Para estudantes da UA.</p>
+                <a href="{% url 'signup_user' %}" class="btn btn-primary rounded-pill w-100 fw-bold">Sou Candidato</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 p-4 h-100">
+                <div class="display-4 mb-3">🏢</div>
+                <h4>Empresa</h4>
+                <p class="small text-muted">Para publicar ofertas de estágio.</p>
+                <a href="{% url 'signup_empresa' %}" class="btn btn-success rounded-pill w-100 fw-bold">Sou Empresa</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <hr class="w-25 mx-auto">
+        <p class="text-muted small">Já tem uma conta no portal?</p>
+        <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-4">
+            <i class="bi bi-arrow-left"></i> Voltar ao Login
+        </a>
+    </div>
+</div>
+{% endblock %}

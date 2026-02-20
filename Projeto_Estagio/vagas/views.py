@@ -3,6 +3,7 @@ from .models import Vaga
 from django.shortcuts import render, redirect
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib import messages
+from .forms import CandidatoSignUpForm
 
 def lista_vagas(request):
     # Começamos com todas as vagas ordenadas pela data mais recente
@@ -36,14 +37,33 @@ def sobre_nos(request):
     # Renderiza a página sobre o curso
     return render(request, 'vagas/sobre.html')
 
+# 1. Página de escolha (os dois botões)
 def signup_view(request):
-    
-    if request.method == 'POST': #Verifica se o utilizador clicou no botão para enviar os dados. Se sim, validamos e guardamos o novo utilizador com form.save().
-        form = UserCreationForm(request.POST) #formulário padrão do Django que já traz campos de utilizador, password e confirmação de password.
+    return render(request, 'registration/signup.html')
+
+# 2. Registo de Candidato
+def signup_user(request):
+    if request.method == 'POST':
+        form = CandidatoSignUpForm(request.POST) # Usa o form personalizado
+        if form.is_valid():
+            user = form.save()
+            # Opcional: podes definir o email aqui também se quiseres garantir
+            user.email = form.cleaned_data.get('email')
+            user.save()
+            messages.success(request, f"Conta UA criada para {user.username}!")
+            return redirect('login')
+    else:
+        form = CandidatoSignUpForm()
+    return render(request, 'registration/signup/user.html', {'form': form})
+
+# 3. Registo de Empresa
+def signup_empresa(request):
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST) # Nota: No futuro podes usar um form personalizado aqui
         if form.is_valid():
             form.save()
-            messages.success(request, "Conta criada com sucesso! Já pode entrar.")#
+            messages.success(request, "Conta de Empresa criada com sucesso!")
             return redirect('login')
     else:
         form = UserCreationForm()
-    return render(request, 'registration/signup.html', {'form': form})
+    return render(request, 'registration/signup/empresa.html', {'form': form})
