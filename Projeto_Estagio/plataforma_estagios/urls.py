@@ -15,25 +15,30 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from vagas.views import lista_vagas, detalhe_vaga, sobre_nos
-from django.urls import path, include
+from django.contrib.auth import views as auth_views
+from django.views.generic.base import RedirectView
+from vagas.views import lista_vagas, detalhe_vaga, sobre_nos, signup_view
+# Importamos todas as views necessárias da app vagas
+from vagas.views import lista_vagas, detalhe_vaga, sobre_nos, signup_view
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', lista_vagas, name='home'),
+    
+    # Esta linha faz com que ao abrir o site, ele vá direto para /login/
+    path('', RedirectView.as_view(url='/login/'), name='index'), 
+    
+    path('vagas-lista/', lista_vagas, name='home'), # Mudamos o nome da URL da lista
     path('vaga/<int:vaga_id>/', detalhe_vaga, name='detalhe_vaga'),
     path('sobre/', sobre_nos, name='sobre'),
-]
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-
-from vagas.views import lista_vagas, detalhe_vaga, sobre_nos # Adiciona o import
-
-#Add Django site authentication urls (for login, logout, password management)
-urlpatterns += [
+    
+    path('login/', auth_views.LoginView.as_view(), name='login'),
+    path('signup/', signup_view, name='signup'),
     path('accounts/', include('django.contrib.auth.urls')),
 ]
+
+# Servir ficheiros media durante o desenvolvimento
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

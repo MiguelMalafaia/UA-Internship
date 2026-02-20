@@ -124,8 +124,5 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 #Logins
-# Para onde ir após o Login
-LOGIN_REDIRECT_URL = 'home' 
-
-# Para onde ir após o Logout
+LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'login'

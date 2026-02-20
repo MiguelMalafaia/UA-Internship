@@ -1,5 +1,8 @@
 from django.shortcuts import render, get_object_or_404
 from .models import Vaga
+from django.shortcuts import render, redirect
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib import messages
 
 def lista_vagas(request):
     # Começamos com todas as vagas ordenadas pela data mais recente
@@ -32,3 +35,15 @@ def detalhe_vaga(request, vaga_id):
 def sobre_nos(request):
     # Renderiza a página sobre o curso
     return render(request, 'vagas/sobre.html')
+
+def signup_view(request):
+    
+    if request.method == 'POST': #Verifica se o utilizador clicou no botão para enviar os dados. Se sim, validamos e guardamos o novo utilizador com form.save().
+        form = UserCreationForm(request.POST) #formulário padrão do Django que já traz campos de utilizador, password e confirmação de password.
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Conta criada com sucesso! Já pode entrar.")#
+            return redirect('login')
+    else:
+        form = UserCreationForm()
+    return render(request, 'registration/signup.html', {'form': form})

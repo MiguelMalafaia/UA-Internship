@@ -1,0 +1,104 @@
+{% extends "base_generic.html" %}
+
+{% block content %}
+<style>
+    :root {
+        --curso-green: #218838;
+        --curso-green-dark: #19692c;
+        --curso-green-light: #e8f5e9;
+    }
+
+    .login-card {
+        border: none;
+        border-radius: 24px;
+        background: white;
+        padding: 3rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    }
+
+    .btn-login {
+        background-color: var(--curso-green);
+        border: none;
+        border-radius: 12px;
+        padding: 0.8rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-login:hover {
+        background-color: var(--curso-green-dark);
+        transform: translateY(-2px);
+    }
+
+    .form-control {
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        border: 1px solid #e0e0e0;
+    }
+
+    .form-control:focus {
+        border-color: var(--curso-green);
+        box-shadow: 0 0 0 0.25rem rgba(33, 136, 56, 0.1);
+    }
+
+    .login-title {
+        color: var(--curso-green);
+        font-weight: 700;
+        letter-spacing: -0.5px;
+    }
+</style>
+
+<div class="container mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-8 fade-in-content" style="margin-top: 5vh;">
+            
+            <div class="card login-card shadow-sm">
+                <div class="text-center mb-4">
+                    <h2 class="login-title">Aceder ao Portal</h2>
+                    <p class="text-muted">Bem-vindo de volta, Rei.</p>
+                </div>
+
+                {% if form.errors %}
+                    <div class="alert alert-danger border-0 small" style="border-radius: 12px;">
+                        🔑 O utilizador ou a password não coincidem.
+                    </div>
+                {% endif %}
+
+                <form method="post" action="{% url 'login' %}">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Utilizador</label>
+                        <input type="text" name="username" class="form-control" placeholder="O seu username" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold small">Palavra-passe</label>
+                        <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-login btn-success w-100 text-white shadow-sm mb-3">
+                        Entrar no Portal
+                    </button>
+
+                    <input type="hidden" name="next" value="{{ next }}" />
+                </form>
+
+                <div class="text-center mt-3 pt-3 border-top">
+                    <p class="small text-muted mb-2">Ainda não tem conta no portal?</p>
+                    <a href="{% url 'signup' %}" class="text-success fw-bold text-decoration-none small">
+                        Registar como Empresa ou Candidato
+                    </a>
+                </div>
+
+                <div class="text-center mt-2">
+                    <a href="{% url 'password_reset' %}" class="text-muted text-decoration-none small">
+                        Esqueceu-se da senha?
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
