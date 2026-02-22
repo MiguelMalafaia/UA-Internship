@@ -28,3 +28,14 @@ class Vaga(models.Model):
 
     def __str__(self):
         return f"{self.titulo} - {self.empresa}"
+    
+class PedidoRegistoEmpresa(models.Model):
+    nome_empresa = models.CharField(max_length=200)
+    nif = models.CharField(max_length=9)
+    email_contacto = models.EmailField()
+    codigo_certidao = models.CharField(max_length=20)
+    data_pedido = models.DateTimeField(auto_now_add=True)
+    processado = models.BooleanField(default=False) # Para saberes quais já resolveste
+
+    def __str__(self):
+        return self.nome_empresa

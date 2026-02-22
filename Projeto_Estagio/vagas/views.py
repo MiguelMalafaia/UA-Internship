@@ -4,6 +4,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib import messages
 from .forms import CandidatoSignUpForm
+from .models import PedidoRegistoEmpresa
 
 def lista_vagas(request):
     # Começamos com todas as vagas ordenadas pela data mais recente
@@ -56,14 +57,44 @@ def signup_user(request):
         form = CandidatoSignUpForm()
     return render(request, 'registration/signup/user.html', {'form': form})
 
-# 3. Registo de Empresa
+
 def signup_empresa(request):
     if request.method == 'POST':
-        form = UserCreationForm(request.POST) # Nota: No futuro podes usar um form personalizado aqui
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Conta de Empresa criada com sucesso!")
-            return redirect('login')
-    else:
-        form = UserCreationForm()
-    return render(request, 'registration/signup/empresa.html', {'form': form})
+        nome = request.POST.get('nome')
+        nif = request.POST.get('nif')
+        email = request.POST.get('email')
+        certidao = request.POST.get('certidao')
+
+        # --- VALIDAÇÕES ---
+        erros = []
+
+        # 1. Validar NIF (tem de ter exatamente 9 dígitos e ser apenas números)
+        if not nif or len(nif) != 9 or not nif.isdigit():
+            erros.append("O NIF deve ter exatamente 9 números.")
+
+        # 2. Validar Certidão (exemplo: formato 0000-0000-0000 tem 14 caracteres)
+        # Se quiseres apenas validar que não é muito curto:
+        if not certidao or len(certidao) < 12:
+            erros.append("O Código de Certidão Permanente é inválido ou demasiado curto.")
+
+        # Se houver erros, não grava e mostra mensagens ao utilizador
+        if erros:
+            for erro in erros:
+                messages.error(request, erro)
+            # Mantém os dados no formulário para o utilizador corrigir
+            return render(request, 'registration/signup/empresa.html', {
+                'dados': request.POST 
+            })
+
+        # --- SE ESTIVER TUDO OK, GRAVA ---
+        PedidoRegistoEmpresa.objects.create(
+            nome_empresa=nome,
+            nif=nif,
+            email_contacto=email,
+            codigo_certidao=certidao
+        )
+
+        messages.success(request, "Pedido enviado com sucesso! Aguarde a nossa validação.")
+        return redirect('login')
+    
+    return render(request, 'registration/signup/empresa.html')
