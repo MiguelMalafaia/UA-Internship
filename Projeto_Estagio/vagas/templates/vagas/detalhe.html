@@ -25,6 +25,19 @@
             background: rgba(33, 136, 56, 0.95) !important;
             backdrop-filter: blur(10px);
             padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in-content {
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
         }
 
         .detail-card {
@@ -39,6 +52,11 @@
             white-space: pre-wrap;
             font-size: 1.1rem;
             color: #4a4a4a;
+        }
+
+        .contact-section {
+            background-color: var(--curso-green-light);
+            border-radius: 20px;
         }
 
         .badge-detail {
@@ -56,82 +74,168 @@
             display: block;
             margin-bottom: 5px;
         }
+
+        .map-container {
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
     </style>
 </head>
 <body>
 
-    <nav class="navbar navbar-dark shadow-sm mb-5">
-        <div class="container">
-            <a href="{% url 'home' %}" class="text-white text-decoration-none fw-bold">
-                ⬅ Voltar ao Portal de Estágios
-            </a>
-        </div>
-    </nav>
+<nav class="navbar navbar-dark shadow-sm mb-5">
+    <div class="container">
+        <a href="{% url 'home' %}" class="text-white text-decoration-none fw-bold">
+            ⬅ Voltar ao Portal de Estágios
+        </a>
+    </div>
+</nav>
 
-    <div class="container mb-5">
-        <div class="row justify-content-center">
-            <div class="col-lg-8">
-                
-                <div class="card detail-card shadow-sm">
-                    <div class="d-flex align-items-center mb-4 flex-wrap gap-4">
-                        {% if vaga.logo %}
-                            <img src="{{ vaga.logo.url }}" alt="Logo {{ vaga.empresa }}"
-                                class="rounded-4 border p-2 bg-white shadow-sm"
-                                style="height: 100px; width: 100px; object-fit: contain;">
-                        {% else %}
-                            <div class="bg-success text-white d-flex align-items-center justify-content-center rounded-4 shadow-sm"
-                                style="height: 100px; width: 100px; font-weight: bold; font-size: 2.5rem; background: linear-gradient(135deg, #2ecc71, var(--curso-green));">
-                                {{ vaga.empresa|slice:":1" }}
-                            </div>
-                        {% endif %}
+<div class="container mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            
+            <div class="card detail-card shadow-sm fade-in-content">
+
+                <!-- Header -->
+                <div class="d-flex align-items-center mb-4 flex-wrap gap-4">
+                    {% if vaga.logo %}
+                        <img src="{{ vaga.logo.url }}" alt="Logo {{ vaga.empresa }}"
+                             class="rounded-4 border p-2 bg-white shadow-sm"
+                             style="height: 100px; width: 100px; object-fit: contain;">
+                    {% else %}
+                        <div class="text-white d-flex align-items-center justify-content-center rounded-4 shadow-sm"
+                             style="height: 100px; width: 100px; font-weight: bold; font-size: 2.5rem; background: linear-gradient(135deg, #2ecc71, var(--curso-green));">
+                            {{ vaga.empresa|slice:":1" }}
+                        </div>
+                    {% endif %}
+                    
+                    <div>
+                        <h1 class="fw-bold mb-1" style="color: var(--curso-green);">
+                            {{ vaga.titulo }}
+                        </h1>
+                        <h4 class="text-muted fw-normal">🏢 {{ vaga.empresa }}</h4>
                         
-                        <div>
-                            <h1 class="fw-bold mb-1" style="color: var(--curso-green);">{{ vaga.titulo }}</h1>
-                            <h4 class="text-muted fw-normal">🏢 {{ vaga.empresa }}</h4>
-                            
-                            <div class="mt-3 d-flex gap-2 flex-wrap">
-                                {% if vaga.tipo == 'verao' %}
-                                    <span class="badge rounded-pill bg-warning text-dark badge-detail">☀️ Estágio de Verão</span>
-                                {% elif vaga.tipo == 'curricular' %}
-                                    <span class="badge rounded-pill bg-primary badge-detail">🎓 Estágio Curricular</span>
-                                {% else %}
-                                    <span class="badge rounded-pill bg-info text-dark badge-detail">💼 Profissional</span>
-                                {% endif %}
+                        <div class="mt-3 d-flex gap-2 flex-wrap">
 
-                                {% if vaga.data_inicio and vaga.data_fim %}
-                                    <span class="badge rounded-pill bg-dark text-white badge-detail">
-                                        📅 {{ vaga.data_inicio|date:"d/m/Y" }} - {{ vaga.data_fim|date:"d/m/Y" }}
-                                    </span>
-                                {% endif %}
-                            </div>
+                            {% if vaga.tipo == 'verao' %}
+                                <span class="badge rounded-pill bg-warning text-dark badge-detail">
+                                    ☀️ Estágio de Verão
+                                </span>
+                            {% elif vaga.tipo == 'curricular' %}
+                                <span class="badge rounded-pill bg-primary badge-detail">
+                                    🎓 Estágio Curricular
+                                </span>
+                            {% else %}
+                                <span class="badge rounded-pill bg-info text-dark badge-detail">
+                                    💼 Profissional
+                                </span>
+                            {% endif %}
+
+                            {% if vaga.regime == 'remoto' %}
+                                <span class="badge rounded-pill bg-secondary badge-detail">
+                                    🏠 Remoto
+                                </span>
+                            {% elif vaga.regime == 'hibrido' %}
+                                <span class="badge rounded-pill bg-dark badge-detail">
+                                    🏢 Híbrido
+                                </span>
+                            {% else %}
+                                <span class="badge rounded-pill bg-light text-dark border badge-detail">
+                                    📍 Presencial
+                                </span>
+                            {% endif %}
+
+                            {% if vaga.data_inicio and vaga.data_fim %}
+                                <span class="badge rounded-pill bg-dark text-white badge-detail">
+                                    📅 {{ vaga.data_inicio|date:"d/m/Y" }} - {{ vaga.data_fim|date:"d/m/Y" }}
+                                </span>
+                            {% endif %}
+
                         </div>
                     </div>
+                </div>
 
-                    <hr class="my-5 opacity-10">
+                <hr class="my-5 opacity-10">
 
-                    <div class="row mb-5">
-                        <div class="col-sm-4 mb-3">
-                            <span class="info-label">Localização</span>
-                            <span class="fw-bold text-dark">{{ vaga.localizacao }}</span>
-                        </div>
-                        {% if vaga.data_inicio %}
-                        <div class="col-sm-4 mb-3">
-                            <span class="info-label">Data de Início</span>
-                            <span class="fw-bold text-dark">{{ vaga.data_inicio|date:"d \d\e F, Y" }}</span>
-                        </div>
-                        <div class="col-sm-4 mb-3">
-                            <span class="info-label">Data de Término</span>
-                            <span class="fw-bold text-dark">{{ vaga.data_fim|date:"d \d\e F, Y" }}</span>
-                        </div>
-                        {% endif %}
+                <!-- Informações -->
+                <div class="row mb-5">
+                    <div class="col-sm-4 mb-3">
+                        <span class="info-label">Localização</span>
+                        <span class="fw-bold text-dark">{{ vaga.localizacao }}</span>
                     </div>
 
-                    <div class="mb-5">
-                        <h5 class="fw-bold text-dark mb-4">Sobre esta oportunidade</h5>
-                        <div class="description-box">
-                            {{ vaga.descricao }}
-                        </div>
+                    {% if vaga.data_inicio %}
+                    <div class="col-sm-4 mb-3">
+                        <span class="info-label">Data de Início</span>
+                        <span class="fw-bold text-dark">
+                            {{ vaga.data_inicio|date:"d \d\e F, Y" }}
+                        </span>
                     </div>
 
-                    <div class="contact-section p-5 text-center bg-light rounded-4 shadow-sm mt-5">
-                        <h4 class="fw-bold text-success mb-3">Est
+                    <div class="col-sm-4 mb-3">
+                        <span class="info-label">Data de Término</span>
+                        <span class="fw-bold text-dark">
+                            {{ vaga.data_fim|date:"d \d\e F, Y" }}
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Descrição -->
+                <div class="mb-5">
+                    <h5 class="fw-bold text-dark mb-4">Sobre esta oportunidade</h5>
+                    <div class="description-box">
+                        {{ vaga.descricao }}
+                    </div>
+                </div>
+                
+                <!-- Mapa -->
+                <div class="mb-5">
+                    <h5 class="fw-bold text-dark mb-3">📍 Localização</h5>
+                    <p class="text-secondary mb-3">{{ vaga.localizacao }}</p>
+                    
+                    <div class="map-container" style="height: 300px;">
+                        <iframe 
+                            width="100%" 
+                            height="100%" 
+                            frameborder="0" 
+                            style="border:0"
+                            src="https://www.google.com/maps?q={{ vaga.localizacao|urlencode }}&output=embed" 
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                </div>
+
+                <!-- Contacto -->
+                <div class="contact-section p-5 text-center shadow-sm mt-5">
+                    <h4 class="fw-bold text-success mb-3">Estás interessado?</h4>
+                    <p class="text-secondary mb-4">
+                        Envia a tua candidatura diretamente para a equipa de recrutamento.
+                    </p>
+                    <a href="mailto:{{ vaga.contacto }}" 
+                       class="btn btn-success btn-lg rounded-pill px-5 fw-bold shadow">
+                        📧 Contactar {{ vaga.contacto }}
+                    </a>
+                </div>
+
+                <div class="mt-5 text-center">
+                    <small class="text-muted">
+                        Oferta publicada em {{ vaga.data_publicacao|date:"d \d\e F \d\e Y" }}
+                    </small>
+                </div>
+
+            </div> <!-- card -->
+        </div> <!-- col -->
+    </div> <!-- row -->
+</div> <!-- container -->
+
+<footer class="text-center mt-5 py-5 bg-white border-top">
+    <div class="container text-muted small">
+        © {% now "Y" %} Portal de Estágios Engenharia Computacional - POR ALTERAR
+    </div>
+</footer>
+
+</body>
+</html>

@@ -28,8 +28,8 @@ class Vaga(models.Model):
     data_inicio = models.DateField(null=True, blank=True)
     data_fim = models.DateField(null=True, blank=True)
 
-    def __str__(self):
-        return f"{self.titulo} - {self.empresa}"
+def __str__(self):
+    return f"{self.titulo} - {self.empresa}"
     
 class PedidoRegistoEmpresa(models.Model):
     nome_empresa = models.CharField(max_length=200)
