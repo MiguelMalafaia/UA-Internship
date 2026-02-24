@@ -25,6 +25,8 @@ class Vaga(models.Model):
     contacto = models.EmailField()
     data_publicacao = models.DateTimeField(auto_now_add=True)
     localizacao = models.CharField(max_length=255, default="Aveiro, Portugal")
+    data_inicio = models.DateField(null=True, blank=True)
+    data_fim = models.DateField(null=True, blank=True)
 
     def __str__(self):
         return f"{self.titulo} - {self.empresa}"
