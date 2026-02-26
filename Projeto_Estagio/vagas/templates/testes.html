@@ -6,7 +6,8 @@
         
         <div class="col-lg-3 mb-4">
             <div class="card border-0 shadow-sm p-4" style="background-color: #e2f3e5; border-radius: 20px;">
-                <h4 class="fw-bold mb-4">Filtros <small class="float-end"><a href="{% url 'testes' %}" class="text-dark fs-6">reset ✕</a></small></h4>
+                <h4 class="fw-bold mb-4">Filtros <small class="float-end"><a href="{% url 'testes' %}" 
+                    class="text-dark fs-6">Reset ✕</a></small></h4>
                 
                 <form method="GET" action="{% url 'testes' %}">
                     <div class="mb-4">
@@ -16,7 +17,7 @@
 
                     <div class="mb-4">
                         <label class="fw-bold mb-2">Tipo</label>
-                        <div class="form-check">
+                        <div class="form-ceck">
                             <input class="form-check-input" type="radio" name="tipo" value="curricular" id="t1">
                             <label class="form-check-label" for="t1">Curricular</label>
                         </div>
@@ -71,14 +72,27 @@
                             <p class="text-muted small mb-3">{{ vaga.empresa }}</p>
                         </div>
 
-                        <div class="d-flex gap-2 mb-3">
-                            <span class="badge bg-light text-dark rounded-pill px-3">{{ vaga.get_regime_display }}</span>
-                            <span class="badge bg-light text-dark rounded-pill px-3">{{ vaga.get_tipo_display }}</span>
-                        </div>
+                        <div class="d-flex gap-2">
+                                    {% if vaga.tipo == 'verao' %}
+                                        <span class="badge rounded-pill bg-warning text-dark badge-tipo">☀️ Verão</span>
+                                    {% elif vaga.tipo == 'curricular' %}
+                                        <span class="badge rounded-pill bg-primary badge-tipo">🎓 Curricular</span>
+                                    {% elif vaga.tipo == 'profissional' %}
+                                        <span class="badge rounded-pill bg-info text-dark badge-tipo">💼 Profissional</span>
+                                    {% endif %}
+
+                                    {% if vaga.regime == 'remoto' %}
+                                        <span class="badge rounded-pill bg-secondary badge-tipo">🏠 Remoto</span>
+                                    {% elif vaga.regime == 'hibrido' %}
+                                        <span class="badge rounded-pill bg-dark badge-tipo">🏢 Híbrido</span>
+                                    {% else %}
+                                        <span class="badge rounded-pill border text-dark badge-tipo">📍 Presencial</span>
+                                    {% endif %}
+                                </div>
 
                         <p class="text-muted small flex-grow-1">{{ vaga.descricao|truncatewords:15 }}</p>
 
-                        <a href="{% url 'detalhe_vaga' vaga.id %}" class="btn btn-dark w-100 rounded-pill mt-3">Candidatar-me</a>
+                        <a href="{% url 'detalhe_vaga' vaga.id %}" class="btn btn-dark w-100 rounded-pill mt-3">Saber mais</a>
                     </div>
                 </div>
                 {% empty %}
@@ -93,9 +107,63 @@
 </div>
 
 <style>
-    /* Estilos para aproximar da imagem image_08c6cb.jpg */
-    body { background-color: #f8f9fa; }
-    .card:hover { transform: translateY(-5px); transition: 0.3s; }
-    .btn-dark { background-color: #000; border: none; }
+    body {
+        background-color: #f4f6f9;
+        font-family: 'Poppins', sans-serif;
+        letter-spacing: 0.2px;
+    }
+
+    h2, h4, h5 {
+        font-weight: 600;
+    }
+
+    .card {
+        border-radius: 18px;
+        transition: all 0.25s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 25px rgba(0,0,0,0.08);
+    }
+
+    .btn-dark {
+        background-color: #19692c;
+        border: none;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    .btn-dark:hover {
+        background-color: #19692c;;
+        transform: scale(1.02);
+    }
+
+    .bg-warning,
+    .bg-info,
+    .bg-light,
+    .border {
+    color: #000 !important;
+    }
+
+    .bg-primary,
+    .bg-secondary,
+    .bg-dark {
+        color: #fff !important;
+    }
+
+    input.form-control {
+        border-radius: 12px;
+        padding: 10px 14px;
+    }
+
+    .form-check-label {
+        font-weight: 500;
+    }
+
+    .container-fluid {
+        max-width: 1400px;
+    }
+
 </style>
 {% endblock %}
