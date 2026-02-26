@@ -21,7 +21,8 @@ from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
 from django.views.generic.base import RedirectView
 # Importamos todas as views necessárias da app vagas
-from vagas.views import lista_vagas, detalhe_vaga, sobre_nos, signup_view, signup_user, signup_empresa
+from vagas.views import lista_vagas, detalhe_vaga, sobre_nos, signup_view, signup_user, signup_empresa, lista_vagas_testes
+
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -38,6 +39,8 @@ urlpatterns = [
     path('signup/', signup_view, name='signup'),
     path('signup/candidato/', signup_user, name='signup_user'),
     path('signup/empresa/', signup_empresa, name='signup_empresa'),
+    
+    path('testes/', lista_vagas_testes, name='testes'),
     
     
 ]

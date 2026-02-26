@@ -98,3 +98,22 @@ def signup_empresa(request):
         return redirect('login')
     
     return render(request, 'registration/signup/empresa.html')
+
+
+def lista_vagas_testes(request):
+    # A lógica de dados é igual à original
+    vagas = Vaga.objects.all().order_by('-data_publicacao')
+
+    search = request.GET.get('search')
+    tipo = request.GET.get('tipo')
+    regime = request.GET.get('regime')
+
+    if search:
+        vagas = vagas.filter(titulo__icontains=search) | vagas.filter(empresa__icontains=search)
+    if tipo:
+        vagas = vagas.filter(tipo=tipo)
+    if regime:
+        vagas = vagas.filter(regime=regime)
+
+    # A ÚNICA DIFERENÇA: Aponta para o teu novo ficheiro de testes
+    return render(request, 'testes.html', {'vagas': vagas})
