@@ -5,7 +5,9 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib import messages
 from .forms import CandidatoSignUpForm
 from .models import PedidoRegistoEmpresa
+from django.contrib.auth.decorators import login_required
 
+@login_required
 def lista_vagas(request):
     # Começamos com todas as vagas ordenadas pela data mais recente
     vagas = Vaga.objects.all().order_by('-data_publicacao')
@@ -29,11 +31,13 @@ def lista_vagas(request):
 
     return render(request, 'vagas/lista.html', {'vagas': vagas})
 
+@login_required
 def detalhe_vaga(request, vaga_id):
     # Procura a vaga pelo ID ou retorna erro 404 se não existir
     vaga = get_object_or_404(Vaga, id=vaga_id)
     return render(request, 'vagas/detalhe.html', {'vaga': vaga})
 
+@login_required
 def sobre_nos(request):
     # Renderiza a página sobre o curso
     return render(request, 'vagas/sobre.html')
@@ -99,7 +103,7 @@ def signup_empresa(request):
     
     return render(request, 'registration/signup/empresa.html')
 
-
+@login_required
 def lista_vagas_testes(request):
     # A lógica de dados é igual à original
     vagas = Vaga.objects.all().order_by('-data_publicacao')
