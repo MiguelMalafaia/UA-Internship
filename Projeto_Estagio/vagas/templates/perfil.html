@@ -1,0 +1,43 @@
+{% extends 'base_generic.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-success text-white py-4 text-center">
+                    <div class="display-4 mb-2">👤</div>
+                    <h3 class="fw-bold mb-0">{{ user.username }}</h3>
+                    <p class="mb-0 text-white-50">Candidato UA</p>
+                </div>
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3 border-bottom pb-2">Informações da Conta</h5>
+                    <div class="mb-3">
+                        <label class="text-muted small d-block">Nome Completo</label>
+                        <span class="fw-medium">{{ user.get_full_name|default:"Não definido" }}</span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small d-block">Email Institucional</label>
+                        <span class="fw-medium">{{ user.email }}</span>
+                    </div>
+                    
+                    <h5 class="fw-bold mt-4 mb-3 border-bottom pb-2">Atividade</h5>
+                    <p class="text-muted small">Ainda não te candidataste a nenhuma vaga.</p>
+
+                    <hr class="my-4">
+
+                    <form action="{% url 'logout' %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-danger w-100 rounded-pill fw-bold">
+                            Encerrar Sessão (Logout)
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="text-center mt-3">
+                <a href="{% url 'home' %}" class="text-muted small text-decoration-none">← Voltar à lista de vagas</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

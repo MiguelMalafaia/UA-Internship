@@ -21,17 +21,17 @@ from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
 from django.views.generic.base import RedirectView
 # Importamos todas as views necessárias da app vagas
-from vagas.views import lista_vagas, detalhe_vaga, sobre_nos, signup_view, signup_user, signup_empresa, lista_vagas_testes
+from vagas.views import lista_vagas, detalhe_vaga, sobre_nos, signup_view, signup_user, signup_empresa, lista_vagas_testes, perfil_utilizador
 
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     
     # Esta linha faz com que ao abrir o site, ele vá direto para /login/
-    path('', RedirectView.as_view(url='/login/'), name='index'), 
+    path('', RedirectView.as_view(url='/vagas-lista/'), name='index'), 
     
     path('vagas-lista/', lista_vagas, name='home'), # Mudamos o nome da URL da lista
-    path('vaga/<int:vaga_id>/', detalhe_vaga, name='detalhe_vaga'),
+    path('vaga/<slug:slug>/', detalhe_vaga, name='detalhe_vaga'),
     path('sobre/', sobre_nos, name='sobre'),
     
     path('login/', auth_views.LoginView.as_view(), name='login'),
@@ -41,6 +41,8 @@ urlpatterns = [
     path('signup/empresa/', signup_empresa, name='signup_empresa'),
     
     path('testes/', lista_vagas_testes, name='testes'),
+
+    path('perfil/', perfil_utilizador, name='perfil'),
     
     
 ]

@@ -32,12 +32,12 @@ def lista_vagas(request):
     return render(request, 'vagas/lista.html', {'vagas': vagas})
 
 @login_required
-def detalhe_vaga(request, vaga_id):
+def detalhe_vaga(request, slug):
     # Procura a vaga pelo ID ou retorna erro 404 se não existir
-    vaga = get_object_or_404(Vaga, id=vaga_id)
+    vaga = get_object_or_404(Vaga, slug=slug)
     return render(request, 'vagas/detalhe.html', {'vaga': vaga})
 
-@login_required
+@login_required 
 def sobre_nos(request):
     # Renderiza a página sobre o curso
     return render(request, 'vagas/sobre.html')
@@ -121,3 +121,7 @@ def lista_vagas_testes(request):
 
     # A ÚNICA DIFERENÇA: Aponta para o teu novo ficheiro de testes
     return render(request, 'testes.html', {'vagas': vagas})
+
+@login_required
+def perfil_utilizador(request):
+    return render(request, 'perfil.html')

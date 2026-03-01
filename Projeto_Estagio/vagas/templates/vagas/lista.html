@@ -1,273 +1,112 @@
-<!DOCTYPE html>
-<html lang="pt">
+{% extends 'base_generic.html' %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal de Estágios - Eng. Computacional</title>
+{% block content %}
+<style>
+    :root {
+        --curso-green: #218838;
+        --curso-green-dark: #19692c;
+        --curso-green-light: #e8f5e9;
+    }
+    .hero-section {
+        background: white;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 24px;
+        padding: 4rem 2rem;
+        margin-bottom: 3rem;
+        text-align: center;
+    }
+    .hero-title { letter-spacing: -2px; font-weight: 700; color: var(--curso-green); }
+    .fade-in-card { opacity: 0; animation: fadeIn 0.8s ease-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .card { border: none; border-radius: 20px; transition: all 0.4s ease; background: white; border: 1px solid rgba(0, 0, 0, 0.02); }
+    .card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08) !important; }
+    .badge-custom { background-color: var(--curso-green-light); color: var(--curso-green-dark); font-weight: 600; padding: 0.6rem 1rem; border-radius: 10px; }
+    .logo-placeholder { background: linear-gradient(135deg, #2ecc71, var(--curso-green)); color: white; }
+    .badge-tipo { font-size: 0.75rem; padding: 0.4rem 0.8rem; }
+</style>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <header class="hero-section shadow-sm">
+                <h1 class="hero-title display-4">Engenharia Computacional</h1>
+                <p class="lead text-muted mx-auto" style="max-width: 700px;">
+                    A tua ponte direta para o mercado de trabalho. Descobre oportunidades exclusivas na UA.
+                </p>
+                <div class="d-flex justify-content-center gap-2 mt-4 flex-wrap">
+                    <span class="badge bg-white text-dark border px-3 py-2 rounded-pill">📍 Focado na UA</span>
+                </div>
+            </header>
 
-    <style>
-        :root {
-            --curso-green: #218838;
-            --curso-green-dark: #19692c;
-            --curso-green-light: #e8f5e9;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            color: #2d3436;
-            background-color: #f8f9fa;
-        }
-
-        .navbar {
-            background: rgba(33, 136, 56, 0.95) !important;
-            backdrop-filter: blur(10px);
-            padding: 1rem 0;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
-
-        .hero-section {
-            background: white;
-            border: 1px solid rgba(0, 0, 0, 0.05);
-            border-radius: 24px;
-            padding: 4rem 2rem;
-            margin-top: 2rem;
-            margin-bottom: 3rem;
-            text-align: center;
-        }
-
-        .hero-title {
-            letter-spacing: -2px;
-            font-weight: 700;
-            color: var(--curso-green);
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .fade-in-card {
-            opacity: 0;
-            animation: fadeIn 0.8s ease-out forwards;
-        }
-
-        .card {
-            border: none;
-            border-radius: 20px;
-            transition: all 0.4s ease;
-            background: white;
-            border: 1px solid rgba(0, 0, 0, 0.02);
-        }
-
-        .card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08) !important;
-        }
-
-        .badge-custom {
-            background-color: var(--curso-green-light);
-            color: var(--curso-green-dark);
-            font-weight: 600;
-            padding: 0.6rem 1rem;
-            border-radius: 10px;
-        }
-
-        .btn-primary {
-            background-color: var(--curso-green) !important;
-            border: none;
-        }
-
-        .btn-primary:hover {
-            background-color: var(--curso-green-dark) !important;
-        }
-
-        .logo-placeholder {
-            background: linear-gradient(135deg, #2ecc71, var(--curso-green));
-            color: white;
-        }
-
-        .form-select:focus {
-            border-color: var(--curso-green);
-            box-shadow: 0 0 0 0.25rem rgba(33, 136, 56, 0.25);
-        }
-        
-        /* Estilos para Badges Coloridos */
-        .badge-tipo { font-size: 0.75rem; padding: 0.4rem 0.8rem; }
-    </style>
-</head>
-
-<body>
-
-    <nav class="navbar navbar-dark shadow-sm">
-        <div class="container d-flex justify-content-between">
-            <a class="navbar-brand fw-bold" href="{% url 'home' %}">Portal de Estágios</a>
-            <div class="navbar-nav">
-                <a class="nav-link text-white fw-bold" href="{% url 'sobre' %}">ℹ️ Sobre o Curso</a>
-            </div>
-        </div>
-    </nav>
-
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-lg-9">
-
-                <header class="hero-section shadow-sm">
-                    <h1 class="hero-title display-4">Engenharia Computacional</h1>
-                    <p class="lead text-muted mx-auto" style="max-width: 700px;">
-                        A tua ponte direta para o mercado de trabalho. Descobre oportunidades exclusivas de estágios na UA.
-                    </p>
-                    <div class="d-flex justify-content-center gap-2 mt-4 flex-wrap">
-                        <span class="badge bg-white text-dark border px-3 py-2 rounded-pill">📍 Focado na UA</span>
-                    </div>
-                </header>
-
-                <form method="GET" action="{% url 'home' %}" id="searchForm" class="mb-5">
-                    <div class="input-group shadow-sm rounded-pill overflow-hidden bg-white mb-3">
-                        <input type="text" name="search" class="form-control border-0 ps-4"
-                            placeholder="Pesquisar por cargo ou empresa..." value="{{ request.GET.search|default:'' }}">
-                        
-                        <button class="btn btn-light border-start px-3 text-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#filtrosExtras">
-                            ⚙️ Filtros
-                        </button>
-                        
-                        <button class="btn btn-primary fw-bold px-4" type="submit">🔍 Pesquisar</button>
-                    </div>
-
-                    <div class="collapse {% if request.GET.tipo or request.GET.regime %}show{% endif %}" id="filtrosExtras">
-                        <div class="card card-body border-0 shadow-sm rounded-4 mb-4">
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label small fw-bold text-muted text-uppercase">Tipo de Estágio</label>
-                                    <select name="tipo" class="form-select border-light bg-light rounded-3 filter-select">
-                                        <option value="">Todos os tipos</option>
-                                        <option value="curricular" {% if request.GET.tipo == 'curricular' %}selected{% endif %}>Curricular</option>
-                                        <option value="verao" {% if request.GET.tipo == 'verao' %}selected{% endif %}>Verão</option>
-                                        <option value="profissional" {% if request.GET.tipo == 'profissional' %}selected{% endif %}>Profissional</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label small fw-bold text-muted text-uppercase">Regime</label>
-                                    <select name="regime" class="form-select border-light bg-light rounded-3 filter-select">
-                                        <option value="">Todos os regimes</option>
-                                        <option value="presencial" {% if request.GET.regime == 'presencial' %}selected{% endif %}>Presencial</option>
-                                        <option value="hibrido" {% if request.GET.regime == 'hibrido' %}selected{% endif %}>Híbrido</option>
-                                        <option value="remoto" {% if request.GET.regime == 'remoto' %}selected{% endif %}>Remoto</option>
-                                    </select>
-                                </div>
+            <form method="GET" action="{% url 'home' %}" id="searchForm" class="mb-5">
+                <div class="input-group shadow-sm rounded-pill overflow-hidden bg-white mb-3">
+                    <input type="text" name="search" class="form-control border-0 ps-4" placeholder="Pesquisar..." value="{{ request.GET.search|default:'' }}">
+                    <button class="btn btn-light border-start px-3 text-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#filtrosExtras">⚙️ Filtros</button>
+                    <button class="btn btn-success fw-bold px-4" type="submit">🔍 Pesquisar</button>
+                </div>
+                <div class="collapse {% if request.GET.tipo or request.GET.regime %}show{% endif %}" id="filtrosExtras">
+                    <div class="card card-body border-0 shadow-sm rounded-4 mb-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted">Tipo</label>
+                                <select name="tipo" class="form-select border-light bg-light filter-select">
+                                    <option value="">Todos</option>
+                                    <option value="curricular" {% if request.GET.tipo == 'curricular' %}selected{% endif %}>Curricular</option>
+                                    <option value="verao" {% if request.GET.tipo == 'verao' %}selected{% endif %}>Verão</option>
+                                </select>
                             </div>
-                            
-                            {% if request.GET.search or request.GET.tipo or request.GET.regime %}
-                            <div class="mt-3 text-center">
-                                <a href="{% url 'home' %}" class="small text-danger fw-bold text-decoration-none">❌ Limpar todos os filtros</a>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted">Regime</label>
+                                <select name="regime" class="form-select border-light bg-light filter-select">
+                                    <option value="">Todos</option>
+                                    <option value="remoto" {% if request.GET.regime == 'remoto' %}selected{% endif %}>Remoto</option>
+                                    <option value="presencial" {% if request.GET.regime == 'presencial' %}selected{% endif %}>Presencial</option>
+                                </select>
                             </div>
-                            {% endif %}
                         </div>
                     </div>
-                </form>
-
-                <div class="d-flex align-items-center justify-content-between mb-4">
-                    <h2 class="h4 fw-bold mb-0 text-dark">Oportunidades Disponíveis</h2>
-                    <span class="text-muted small">{{ vagas|length }} vagas encontradas</span>
                 </div>
+            </form>
 
-                {% for vaga in vagas %}
-                <article class="card shadow-sm mb-4 fade-in-card">
-                    <div class="card-body p-4">
-                        <div class="d-flex align-items-center mb-3">
-                            {% if vaga.logo %}
-                            <img src="{{ vaga.logo.url }}" alt="Logo {{ vaga.empresa }}"
-                                style="height: 60px; width: 60px; object-fit: contain;"
-                                class="me-3 p-1 bg-white border rounded-4 shadow-sm">
-                            {% else %}
-                            <div class="logo-placeholder d-flex align-items-center justify-content-center rounded-4 me-3 shadow-sm"
-                                style="height: 60px; width: 60px; font-weight: bold; font-size: 1.5rem;">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h2 class="h4 fw-bold mb-0">Oportunidades</h2>
+                <span class="text-muted small">{{ vagas|length }} encontradas</span>
+            </div>
+
+            {% for vaga in vagas %}
+            <article class="card shadow-sm mb-4 fade-in-card">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        {% if vaga.logo %}
+                            <img src="{{ vaga.logo.url }}" style="height: 60px; width: 60px; object-fit: contain;" class="me-3 p-1 bg-white border rounded-4 shadow-sm">
+                        {% else %}
+                            <div class="logo-placeholder d-flex align-items-center justify-content-center rounded-4 me-3 shadow-sm" style="height: 60px; width: 60px; font-weight: bold;">
                                 {{ vaga.empresa|slice:":1" }}
                             </div>
-                            {% endif %}
-
-                            <div>
-                                <h4 class="card-title fw-bold mb-1" style="color: var(--curso-green);">{{ vaga.titulo }}</h4>
-                                <h6 class="text-muted mb-2">🏢 {{ vaga.empresa }}</h6>
-                                
-                                <div class="d-flex gap-2">
-                                    {% if vaga.tipo == 'verao' %}
-                                        <span class="badge rounded-pill bg-warning text-dark badge-tipo">☀️ Verão</span>
-                                    {% elif vaga.tipo == 'curricular' %}
-                                        <span class="badge rounded-pill bg-primary badge-tipo">🎓 Curricular</span>
-                                    {% elif vaga.tipo == 'profissional' %}
-                                        <span class="badge rounded-pill bg-info text-dark badge-tipo">💼 Profissional</span>
-                                    {% endif %}
-
-                                    {% if vaga.regime == 'remoto' %}
-                                        <span class="badge rounded-pill bg-secondary badge-tipo">🏠 Remoto</span>
-                                    {% elif vaga.regime == 'hibrido' %}
-                                        <span class="badge rounded-pill bg-dark badge-tipo">🏢 Híbrido</span>
-                                    {% else %}
-                                        <span class="badge rounded-pill border text-dark badge-tipo">📍 Presencial</span>
-                                    {% endif %}
-                                </div>
+                        {% endif %}
+                        <div>
+                            <h4 class="card-title fw-bold mb-1" style="color: var(--curso-green);">{{ vaga.titulo }}</h4>
+                            <h6 class="text-muted mb-2">🏢 {{ vaga.empresa }}</h6>
+                            <div class="d-flex gap-2">
+                                <span class="badge rounded-pill bg-primary badge-tipo">{{ vaga.get_tipo_display }}</span>
+                                <span class="badge rounded-pill border text-dark badge-tipo">{{ vaga.get_regime_display }}</span>
                             </div>
                         </div>
-
-                        <p class="card-text text-secondary mb-4">
-                            {{ vaga.descricao|truncatewords:30 }}
-                        </p>
-
-                        <div class="d-flex justify-content-end mb-4">
-                            <a href="{% url 'detalhe_vaga' vaga.id %}"
-                                class="btn btn-outline-success rounded-pill px-4 fw-bold shadow-sm">
-                                Saber Mais ➜
-                            </a>
-                        </div>
-
-                        <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 border-top">
-                            <span class="badge-custom">
-                                📩 {{ vaga.contacto }}
-                            </span>
-                            <small class="text-muted fw-medium">
-                                🕒 {{ vaga.data_publicacao|date:"d/m/Y" }}
-                            </small>
-                        </div>
                     </div>
-                </article>
-                {% empty %}
-                <div class="alert alert-light border text-center p-5 rounded-4 shadow-sm">
-                    <h5>Nenhuma vaga encontrada para a tua pesquisa.</h5>
+                    <p class="card-text text-secondary mb-4">{{ vaga.descricao|truncatewords:30 }}</p>
+                    <div class="d-flex justify-content-end mb-4">
+                        <a href="{% url 'detalhe_vaga' vaga.slug %}" class="btn btn-outline-success rounded-pill px-4 fw-bold shadow-sm">Saber Mais ➜</a>
+                    </div>
                 </div>
-                {% endfor %}
-
-            </div>
+            </article>
+            {% endfor %}
         </div>
     </div>
+</div>
 
-    <footer class="text-center mt-5 py-5 bg-white border-top shadow-sm">
-        <div class="container">
-            <p class="text-muted mb-3">Deseja anunciar uma vaga ou tem alguma sugestão?</p>
-            <div class="d-inline-block p-1 bg-light rounded-pill border">
-                <a href="mailto:filipecruz7@ua.pt" class="btn btn-success rounded-pill px-4 fw-bold">
-                    📧 Enviar Detalhes para filipecruz7@ua.pt
-                </a>
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        document.querySelectorAll('.filter-select').forEach(select => {
-            select.addEventListener('change', () => {
-                document.getElementById('searchForm').submit();
-            });
-        });
-    </script>
-
-</body>
-
-<!-- cè bòla -->
-
-</html>
+<script>
+    document.querySelectorAll('.filter-select').forEach(select => {
+        select.addEventListener('change', () => { document.getElementById('searchForm').submit(); });
+    });
+</script>
+{% endblock %}

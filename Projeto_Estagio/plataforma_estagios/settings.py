@@ -125,6 +125,6 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 # --- Configurações de Autenticação ---
-LOGIN_URL = 'login'            # Onde o Django procura o formulário de entrada
-LOGIN_REDIRECT_URL = 'home'    # O destino após um login bem-sucedido
-LOGOUT_REDIRECT_URL = 'login'  # O destino após clicar em "Sair"
+LOGIN_URL = 'login'              # Usa o name='login' do urls.py
+LOGIN_REDIRECT_URL = 'home'      #
+LOGOUT_REDIRECT_URL = 'login'    #
