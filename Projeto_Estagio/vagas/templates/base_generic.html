@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portal de Estágios</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     
@@ -12,40 +13,100 @@
         :root { 
             --curso-green: #218838; 
             --curso-green-dark: #19692c;
+            --navbar-height: 70px;
         }
-        body { background-color: #f8f9fa; font-family: 'Poppins', sans-serif; }
-        .navbar-ua { background: var(--curso-green) !important; }
-        
+
+        body { 
+            background-color: #f8f9fa; 
+            font-family: 'Poppins', sans-serif; 
+            padding-top: var(--navbar-height); /* Evita que o conteúdo fique por baixo da navbar fixa */
+        }
+
+        .navbar-ua { 
+            background: var(--curso-green) !important; 
+            min-height: var(--navbar-height);
+        }
+
+        .navbar-brand { font-size: 1.25rem; }
+
         .nav-link-custom {
             color: rgba(255, 255, 255, 0.9);
             text-decoration: none;
             font-size: 0.9rem;
             transition: 0.3s;
+            display: flex;
+            align-items: center;
         }
+
         .nav-link-custom:hover {
             color: white;
-            text-shadow: 0 0 5px rgba(255,255,255,0.3);
+            transform: translateY(-1px);
+        }
+
+        /* Botão de Publicar com estilo especial */
+        .btn-publish {
+            background-color: white;
+            color: var(--curso-green) !important;
+            border: 2px solid white;
+            transition: 0.3s;
+        }
+
+        .btn-publish:hover {
+            background-color: transparent;
+            color: white !important;
+        }
+
+        footer {
+            background: white;
+            border-top: 1px solid #dee2e6;
+            padding: 2rem 0;
+            margin-top: 4rem;
         }
     </style>
 </head>
 <body>
-    <nav class="navbar navbar-dark shadow-sm mb-4 navbar-ua">
+
+    <nav class="navbar navbar-dark shadow-sm fixed-top navbar-ua">
         <div class="container d-flex justify-content-between align-items-center">
+            
             <div class="d-flex align-items-center">
-                <a href="{% url 'home' %}" class="navbar-brand fw-bold me-4">🟢 Portal de Estágios</a>
+                <a href="{% url 'home' %}" class="navbar-brand fw-bold me-4">
+                    <i class="bi bi-fill me-2"></i>Portal de Estágios
+                </a>
                 
-                <div class="d-none d-md-block border-start ps-3">
+                <div class="d-none d-md-flex border-start ps-3 gap-3">
+                    <a href="{% url 'home' %}" class="nav-link-custom">Início</a>
                     <a href="{% url 'sobre' %}" class="nav-link-custom">Sobre o Curso</a>
                 </div>
             </div>
 
             <div class="d-flex align-items-center gap-3">
                 {% if user.is_authenticated %}
+                    
+                    {# 1. BOTÃO CRIAR VAGA: Só aparece para Empresas #}
+                    {% if user.tipo == 'empresa' %}
+                        <a href="{% url 'criar_vaga' %}" class="btn btn-sm btn-publish rounded-pill px-3 fw-bold shadow-sm">
+                            <i class="bi bi-plus-lg me-1"></i> Publicar Vaga
+                        </a>
+                    {% endif %}
+
+                    {# 2. PERFIL #}
                     <a href="{% url 'perfil' %}" class="nav-link-custom fw-bold">
-                        <i class="bi bi-person-circle me-1"></i> A Minha Conta
+                        <i class="bi bi-person-circle fs-5 me-1"></i> 
+                        <span class="d-none d-lg-inline">{{ user.username }}</span>
                     </a>
+
+                    {# 3. LOGOUT #}
+                    <form action="{% url 'logout' %}" method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-link nav-link-custom border-0 p-0" title="Sair">
+                            <i class="bi bi-box-arrow-right fs-5"></i>
+                        </button>
+                    </form>
+
                 {% else %}
-                    <a href="{% url 'login' %}" class="btn btn-sm btn-light rounded-pill px-3 fw-bold text-success">
+                    {# BOTÃO ENTRAR #}
+                    <a href="{% url 'login' %}" class="btn btn-sm btn-light rounded-pill px-4 fw-bold text-success shadow-sm">
                         Entrar
                     </a>
                 {% endif %}
@@ -53,10 +114,18 @@
         </div>
     </nav>
 
-    <main>
-        {% block content %}
-        {% endblock %}
+    <main class="py-4">
+        <div class="container">
+            {% block content %}
+            {% endblock %}
+        </div>
     </main>
+
+    <footer class="text-center text-muted">
+        <div class="container">
+            <p class="mb-0">&copy; 2026 Portal de Estágios - Gerido pelo Rei.</p>
+        </div>
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>

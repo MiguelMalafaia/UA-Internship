@@ -1,11 +1,11 @@
-from django.shortcuts import render, get_object_or_404
-from .models import Vaga
-from django.shortcuts import render, redirect
-from django.contrib.auth.forms import UserCreationForm
+from django.shortcuts import render, redirect, get_object_or_404
+from .models import Vaga, PedidoRegistoEmpresa
 from django.contrib import messages
-from .forms import CandidatoSignUpForm
-from .models import PedidoRegistoEmpresa
+from .forms import CandidatoSignUpForm, VagaForm
 from django.contrib.auth.decorators import login_required
+import re # Função para verificar se os dados introduzidos estão de acordo com o formato correto (regex) 
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
 
 @login_required
 def lista_vagas(request):
@@ -61,32 +61,46 @@ def signup_user(request):
         form = CandidatoSignUpForm()
     return render(request, 'registration/signup/user.html', {'form': form})
 
-
 def signup_empresa(request):
     if request.method == 'POST':
-        nome = request.POST.get('nome')
-        nif = request.POST.get('nif')
-        email = request.POST.get('email')
-        certidao = request.POST.get('certidao')
+        nome = request.POST.get('nome','').strip()
+        nif = request.POST.get('nif','').strip()
+        email = request.POST.get('email','').strip()
+        certidao = request.POST.get('certidao','').strip()
 
         # --- VALIDAÇÕES ---
-        erros = []
+        erros = {}
 
-        # 1. Validar NIF (tem de ter exatamente 9 dígitos e ser apenas números)
-        if not nif or len(nif) != 9 or not nif.isdigit():
-            erros.append("O NIF deve ter exatamente 9 números.")
+        # Validar o nome (apenas ver se está preenchido)
+        if not nome:
+            erros['nome'] = "Este campo é obrigatório."
+        
+        #Validar NIF (tem de ter exatamente 9 dígitos e ser apenas números)
+        if not nif:
+            erros['nif'] = ("Este campo é obrigatório.")
+        elif len(nif) != 9 or not nif.isdigit():
+            erros['nif'] = ("O NIF deve ter exatamente 9 números.")
+
+        # Validar o email (ver se está preenchido e se é válido)
+        if not email:
+            erros['email'] = "Este campo é obrigatório."
+        else:
+            try:
+                validate_email(email)
+            except ValidationError:
+                erros['email'] = "Insira um endereço de email válido (ex: geral@empresa.pt)."
 
         # 2. Validar Certidão (exemplo: formato 0000-0000-0000 tem 14 caracteres)
-        # Se quiseres apenas validar que não é muito curto:
-        if not certidao or len(certidao) < 12:
-            erros.append("O Código de Certidão Permanente é inválido ou demasiado curto.")
+        formato_certidao = r'^[0-9]{4}-[0-9]{4}-[0-9]{4}$'
+        if not certidao:
+            erros['certidao']=("Este campo é obrigatório.")
+        elif not re.match(formato_certidao, certidao):
+            erros['certidao']=("O formato é inválido. Use apenas números no formato: 0000-0000-0000.")
 
-        # Se houver erros, não grava e mostra mensagens ao utilizador
+        #Se houver erros, não grava e mostra mensagens ao utilizador
         if erros:
-            for erro in erros:
-                messages.error(request, erro)
-            # Mantém os dados no formulário para o utilizador corrigir
             return render(request, 'registration/signup/empresa.html', {
+                'erros' : erros,
                 'dados': request.POST 
             })
 
@@ -100,8 +114,11 @@ def signup_empresa(request):
 
         messages.success(request, "Pedido enviado com sucesso! Aguarde a nossa validação.")
         return redirect('login')
-    
+
     return render(request, 'registration/signup/empresa.html')
+
+
+    
 
 @login_required
 def lista_vagas_testes(request):
@@ -125,3 +142,25 @@ def lista_vagas_testes(request):
 @login_required
 def perfil_utilizador(request):
     return render(request, 'perfil.html')
+
+def save_model(self, request, obj, form, change):
+    if not change:
+        # Se for criação, podes garantir que é empresa
+        if obj.tipo != 'empresa':
+            obj.tipo = 'empresa'
+        super().save_model(request, obj, form, change)
+
+@login_required
+def criar_vaga(request):
+    if request.method == 'POST':
+        form = VagaForm(request.POST, request.FILES)
+        if form.is_valid():
+            vaga = form.save(commit=False)
+            # Associamos automaticamente a vaga ao nome da empresa logada
+            vaga.empresa = request.user.username 
+            vaga.save()
+            return redirect('home') # Redireciona para a tua rota de lista
+    else:
+        form = VagaForm()
+    
+    return render(request, 'vagas/criar_vaga.html', {'form': form})

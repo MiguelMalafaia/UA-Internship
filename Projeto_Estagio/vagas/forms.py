@@ -1,29 +1,37 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
-from django.contrib.auth.models import User
-from django.core.exceptions import ValidationError
+from .models import CustomUser, Vaga, PedidoRegistoEmpresa
 
+# 1. Formulário para Candidatos (Alunos)
 class CandidatoSignUpForm(UserCreationForm):
-    email = forms.EmailField(required=True, help_text="Deve ser um email @ua.pt")
-    Pnome = forms.CharField(max_length=30, label="Primeiro Nome")
-    Unome = forms.CharField(max_length=30, label="Último nome")
+    email = forms.EmailField(required=True)
 
     class Meta(UserCreationForm.Meta):
-        model = User
-        fields = UserCreationForm.Meta.fields + ('email','Pnome','Unome')
+        model = CustomUser
+        fields = ('username', 'email')
 
-    def clean_email(self):
-        email = self.cleaned_data.get('email')
-        if not email.endswith('@ua.pt'):
-            raise ValidationError("Apenas são permitidos emails da Universidade de Aveiro (@ua.pt).")
-        if User.objects.filter(email=email).exists():
-            raise ValidationError("Este email já está registado.")
-        return email
-    
     def save(self, commit=True):
         user = super().save(commit=False)
-        user.first_name = self.cleaned_data["Pnome"]
-        user.last_name = self.cleaned_data["Unome"]
+        user.tipo = 'candidato' # Define o tipo automaticamente
         if commit:
             user.save()
         return user
+
+# 2. Formulário para Pedido de Empresa (O que estava a faltar!)
+class EmpresaSignUpForm(forms.ModelForm):
+    class Meta:
+        model = PedidoRegistoEmpresa
+        fields = ['nome_empresa', 'nif', 'email_contacto', 'codigo_certidao']
+
+# 3. Formulário para Publicar Vagas
+class VagaForm(forms.ModelForm):
+    class Meta:
+        model = Vaga
+        fields = [
+            'titulo', 'tipo', 'regime', 'localizacao', 
+            'descricao', 'contacto', 'data_inicio', 'data_fim', 'logo'
+        ]
+        widgets = {
+            'data_inicio': forms.DateInput(attrs={'type': 'date'}),
+            'data_fim': forms.DateInput(attrs={'type': 'date'}),
+        }

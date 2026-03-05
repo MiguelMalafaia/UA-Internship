@@ -81,6 +81,9 @@ DATABASES = {
     }
 }
 
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+]
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
@@ -128,3 +131,5 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 LOGIN_URL = 'login'              # Usa o name='login' do urls.py
 LOGIN_REDIRECT_URL = 'home'      #
 LOGOUT_REDIRECT_URL = 'login'    #
+
+AUTH_USER_MODEL = 'vagas.CustomUser'
