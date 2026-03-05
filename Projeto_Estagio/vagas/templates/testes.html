@@ -1,169 +1,112 @@
 {% extends 'base_generic.html' %}
 
 {% block content %}
-<div class="container-fluid bg-light py-4">
-    <div class="row px-md-4">
-        
-        <div class="col-lg-3 mb-4">
-            <div class="card border-0 shadow-sm p-4" style="background-color: #e2f3e5; border-radius: 20px;">
-                <h4 class="fw-bold mb-4">Filtros <small class="float-end"><a href="{% url 'testes' %}" 
-                    class="text-dark fs-6">Limpar Filtros ✕</a></small></h4>
-                
-                <form method="GET" action="{% url 'testes' %}">
-                    <div class="mb-4">
-                        <label class="fw-bold mb-2">Procurar</label>
-                        <input type="text" name="search" class="form-control border-0" placeholder="Título ou Empresa..." value="{{ request.GET.search }}">
-                    </div>
+<style>
+    :root {
+        --curso-green: #218838;
+        --curso-green-dark: #19692c;
+        --curso-green-light: #e8f5e9;
+    }
+    .hero-section {
+        background: white;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 24px;
+        padding: 4rem 2rem;
+        margin-bottom: 3rem;
+        text-align: center;
+    }
+    .hero-title { letter-spacing: -2px; font-weight: 700; color: var(--curso-green); }
+    .fade-in-card { opacity: 0; animation: fadeIn 0.8s ease-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .card { border: none; border-radius: 20px; transition: all 0.4s ease; background: white; border: 1px solid rgba(0, 0, 0, 0.02); }
+    .card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08) !important; }
+    .badge-custom { background-color: var(--curso-green-light); color: var(--curso-green-dark); font-weight: 600; padding: 0.6rem 1rem; border-radius: 10px; }
+    .logo-placeholder { background: linear-gradient(135deg, #2ecc71, var(--curso-green)); color: white; }
+    .badge-tipo { font-size: 0.75rem; padding: 0.4rem 0.8rem; }
+</style>
 
-                    <div class="mb-4">
-                        <label class="fw-bold mb-2">Tipo</label>
-                        <div class="form-ceck">
-                            <input class="form-check-input" type="radio" name="tipo" value="curricular" id="t1">
-                            <label class="form-check-label" for="t1">Curricular</label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="tipo" value="profissional" id="t2">
-                            <label class="form-check-label" for="t2">Profissional</label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="tipo" value="verao" id="t3">
-                            <label class="form-check-label" for="t3">Verão</label>
-                        </div>
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="fw-bold mb-2">Regime</label>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="regime" value="remoto" id="r1">
-                            <label class="form-check-label" for="r1">Remoto</label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="regime" value="presencial" id="r2">
-                            <label class="form-check-label" for="r2">Presencial</label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="regime" value="hibrido" id="r3">
-                            <label class="form-check-label" for="r3">Híbrido</label>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn btn-dark w-100 rounded-pill">Aplicar Filtros</button>
-                </form>
-            </div>
-        </div>
-
+<div class="container">
+    <div class="row justify-content-center">
         <div class="col-lg-9">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="fw-bold">Vagas Disponíveis</h2>
-                <span class="badge bg-white text-dark shadow-sm p-2 px-3 rounded-pill">{{ vagas.count }} resultados</span>
-            </div>
+            <header class="hero-section shadow-sm">
+                <h1 class="hero-title display-4">Engenharia Computacional</h1>
+                <p class="lead text-muted mx-auto" style="max-width: 700px;">
+                    A tua ponte direta para o mercado de trabalho. Descobre oportunidades exclusivas na UA.
+                </p>
+                <div class="d-flex justify-content-center gap-2 mt-4 flex-wrap">
+                    <span class="badge bg-white text-dark border px-3 py-2 rounded-pill">📍 Focado na UA</span>
+                </div>
+            </header>
 
-            <div class="row">
-                {% for vaga in vagas %}
-                <div class="col-md-6 col-xl-4 mb-4">
-                    <div class="card h-100 border-0 shadow-sm p-3" style="border-radius: 20px;">
-                        <div class="d-flex justify-content-between">
-                            <span class="text-muted small">{{ vaga.data_publicacao|date:"d M" }}</span>
-                            <i class="bi bi-heart text-danger"></i>
+            <form method="GET" action="{% url 'home' %}" id="searchForm" class="mb-5">
+                <div class="input-group shadow-sm rounded-pill overflow-hidden bg-white mb-3">
+                    <input type="text" name="search" class="form-control border-0 ps-4" placeholder="Pesquisar..." value="{{ request.GET.search|default:'' }}">
+                    <button class="btn btn-light border-start px-3 text-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#filtrosExtras">⚙️ Filtros</button>
+                    <button class="btn btn-success fw-bold px-4" type="submit">🔍 Pesquisar</button>
+                </div>
+                <div class="collapse {% if request.GET.tipo or request.GET.regime %}show{% endif %}" id="filtrosExtras">
+                    <div class="card card-body border-0 shadow-sm rounded-4 mb-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted">Tipo</label>
+                                <select name="tipo" class="form-select border-light bg-light filter-select">
+                                    <option value="">Todos</option>
+                                    <option value="curricular" {% if request.GET.tipo == 'curricular' %}selected{% endif %}>Curricular</option>
+                                    <option value="verao" {% if request.GET.tipo == 'verao' %}selected{% endif %}>Verão</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted">Regime</label>
+                                <select name="regime" class="form-select border-light bg-light filter-select">
+                                    <option value="">Todos</option>
+                                    <option value="remoto" {% if request.GET.regime == 'remoto' %}selected{% endif %}>Remoto</option>
+                                    <option value="presencial" {% if request.GET.regime == 'presencial' %}selected{% endif %}>Presencial</option>
+                                </select>
+                            </div>
                         </div>
-                        
-                        <div class="mt-3">
-                            <h5 class="fw-bold mb-1">{{ vaga.titulo }}</h5>
-                            <p class="text-muted small mb-3">{{ vaga.empresa }}</p>
-                        </div>
-
-                        <div class="d-flex gap-2">
-                                    {% if vaga.tipo == 'verao' %}
-                                        <span class="badge rounded-pill bg-warning text-dark badge-tipo">☀️ Verão</span>
-                                    {% elif vaga.tipo == 'curricular' %}
-                                        <span class="badge rounded-pill bg-primary badge-tipo">🎓 Curricular</span>
-                                    {% elif vaga.tipo == 'profissional' %}
-                                        <span class="badge rounded-pill bg-info text-dark badge-tipo">💼 Profissional</span>
-                                    {% endif %}
-
-                                    {% if vaga.regime == 'remoto' %}
-                                        <span class="badge rounded-pill bg-secondary badge-tipo">🏠 Remoto</span>
-                                    {% elif vaga.regime == 'hibrido' %}
-                                        <span class="badge rounded-pill bg-dark badge-tipo">🏢 Híbrido</span>
-                                    {% else %}
-                                        <span class="badge rounded-pill border text-dark badge-tipo">📍 Presencial</span>
-                                    {% endif %}
-                                </div>
-
-                        <p class="text-muted small flex-grow-1">{{ vaga.descricao|truncatewords:15 }}</p>
-
-                        <a href="{% url 'detalhe_vaga' vaga.slug %}" class="btn btn-dark w-100 rounded-pill mt-3">Saber mais</a>
                     </div>
                 </div>
-                {% empty %}
-                <div class="col-12 text-center py-5">
-                    <p class="text-muted">Nenhuma vaga encontrada para estes filtros.</p>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
+            </form>
 
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h2 class="h4 fw-bold mb-0">Oportunidades</h2>
+                <span class="text-muted small">{{ vagas|length }} encontradas</span>
+            </div>
+
+            {% for vaga in vagas %}
+            <article class="card shadow-sm mb-4 fade-in-card">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        {% if vaga.logo %}
+                            <img src="{{ vaga.logo.url }}" style="height: 60px; width: 60px; object-fit: contain;" class="me-3 p-1 bg-white border rounded-4 shadow-sm">
+                        {% else %}
+                            <div class="logo-placeholder d-flex align-items-center justify-content-center rounded-4 me-3 shadow-sm" style="height: 60px; width: 60px; font-weight: bold;">
+                                {{ vaga.empresa|slice:":1" }}
+                            </div>
+                        {% endif %}
+                        <div>
+                            <h4 class="card-title fw-bold mb-1" style="color: var(--curso-green);">{{ vaga.titulo }}</h4>
+                            <h6 class="text-muted mb-2">🏢 {{ vaga.empresa }}</h6>
+                            <div class="d-flex gap-2">
+                                <span class="badge rounded-pill bg-primary badge-tipo">{{ vaga.get_tipo_display }}</span>
+                                <span class="badge rounded-pill border text-dark badge-tipo">{{ vaga.get_regime_display }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="card-text text-secondary mb-4">{{ vaga.descricao|truncatewords:30 }}</p>
+                    <div class="d-flex justify-content-end mb-4">
+                        <a href="{% url 'detalhe_vaga' vaga.slug %}" class="btn btn-outline-success rounded-pill px-4 fw-bold shadow-sm">Saber Mais ➜</a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
     </div>
 </div>
 
-<style>
-    body {
-        background-color: #f4f6f9;
-        font-family: 'Poppins', sans-serif;
-        letter-spacing: 0.2px;
-    }
-
-    h2, h4, h5 {
-        font-weight: 600;
-    }
-
-    .card {
-        border-radius: 18px;
-        transition: all 0.25s ease;
-    }
-
-    .card:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 12px 25px rgba(0,0,0,0.08);
-    }
-
-    .btn-dark {
-        background-color: #19692c;
-        border: none;
-        font-weight: 500;
-        transition: all 0.2s ease;
-    }
-
-    .btn-dark:hover {
-        background-color: #19692c;;
-        transform: scale(1.02);
-    }
-
-    .bg-warning,
-    .bg-info,
-    .bg-light,
-    .border {
-    color: #000 !important;
-    }
-
-    .bg-primary,
-    .bg-secondary,
-    .bg-dark {
-        color: #fff !important;
-    }
-
-    input.form-control {
-        border-radius: 12px;
-        padding: 10px 14px;
-    }
-
-    .form-check-label {
-        font-weight: 500;
-    }
-
-    .container-fluid {
-        max-width: 1400px;
-    }
-
-</style>
+<script>
+    document.querySelectorAll('.filter-select').forEach(select => {
+        select.addEventListener('change', () => { document.getElementById('searchForm').submit(); });
+    });
+</script>
 {% endblock %}
