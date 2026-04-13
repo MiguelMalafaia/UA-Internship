@@ -9,27 +9,32 @@ from django.core.exceptions import ValidationError
 
 @login_required
 def lista_vagas(request):
-    # Começamos com todas as vagas ordenadas pela data mais recente
+    # Começamos com todas as vagas
     vagas = Vaga.objects.all().order_by('-data_publicacao')
 
-    # Captura dos parâmetros da URL (enviados pelo formulário GET)
-    search = request.GET.get('search')
-    tipo = request.GET.get('tipo')
-    regime = request.GET.get('regime')
+    # IMPORTANTE: Captura LISTAS em vez de valores únicos para as checkboxes
+    search = request.GET.get('search', '')
+    tipos_selecionados = request.GET.getlist('tipo')   # Captura todos os 'tipo' selecionados
+    regimes_selecionados = request.GET.getlist('regime') # Captura todos os 'regime' selecionados
 
-    # 1. Filtro de Texto (Pesquisa por título ou empresa)
+    # 1. Filtro de Texto
     if search:
         vagas = vagas.filter(titulo__icontains=search) | vagas.filter(empresa__icontains=search)
 
-    # 2. Filtro de Tipo (curricular, verao, profissional)
-    if tipo:
-        vagas = vagas.filter(tipo=tipo)
+    # 2. Filtro de Tipo (Usamos __in para listas)
+    if tipos_selecionados:
+        vagas = vagas.filter(tipo__in=tipos_selecionados)
 
-    # 3. Filtro de Regime (presencial, hibrido, remoto)
-    if regime:
-        vagas = vagas.filter(regime=regime)
+    # 3. Filtro de Regime (Usamos __in para listas)
+    if regimes_selecionados:
+        vagas = vagas.filter(regime__in=regimes_selecionados)
 
-    return render(request, 'vagas/lista.html', {'vagas': vagas})
+    return render(request, 'vagas/lista.html', {
+        'vagas': vagas,
+        # Opcional: podes passar as listas explicitamente se o request.GET falhar no HTML
+        'tipos_selecionados': tipos_selecionados,
+        'regimes_selecionados': regimes_selecionados,
+    })
 
 @login_required
 def detalhe_vaga(request, slug):

@@ -6,27 +6,34 @@
         
         <div class="col-lg-3 mb-4">
             <div class="card border-0 shadow-sm p-4" style="background-color: #e2f3e5; border-radius: 20px;">
-                <h4 class="fw-bold mb-4">Filtros <small class="float-end"><a href="{% url 'home' %}" 
-                    class="text-dark fs-6">Limpar Filtros ✕</a></small></h4>
+                <h4 class="fw-bold mb-4">Filtros 
+                    <small class="float-end">
+                        <a href="{% url 'home' %}" class="text-dark fs-6 text-decoration-none">Limpar Filtros ✕</a>
+                    </small>
+                </h4>
                 
-                <form method="GET" action="{% url 'home' %}">
+                <form method="GET" action="{% url 'home' %}" id="filterForm">
                     <div class="mb-4">
                         <label class="fw-bold mb-2">Procurar</label>
-                        <input type="text" name="search" class="form-control border-0" placeholder="Título ou Empresa..." value="{{ request.GET.search }}">
+                        <input type="text" name="search" class="form-control border-0" 
+                               placeholder="Título ou Empresa..." value="{{ request.GET.search|default:'' }}">
                     </div>
 
                     <div class="mb-4">
                         <label class="fw-bold mb-2">Tipo</label>
-                        <div class="form-ceck">
-                            <input class="form-check-input" type="checkbox" name="tipo" value="curricular" id="t1">
+                        <div class="form-check">
+                            <input class="form-check-input filter-check" type="checkbox" name="tipo" value="curricular" id="t1"
+                                {% if 'curricular' in tipos_selecionados %}checked{% endif %}>
                             <label class="form-check-label" for="t1">Curricular</label>
                         </div>
                         <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="tipo" value="profissional" id="t2">
+                            <input class="form-check-input filter-check" type="checkbox" name="tipo" value="profissional" id="t2"
+                                {% if 'profissional' in tipos_selecionados %}checked{% endif %}>
                             <label class="form-check-label" for="t2">Profissional</label>
                         </div>
                         <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="tipo" value="verao" id="t3">
+                            <input class="form-check-input filter-check" type="checkbox" name="tipo" value="verao" id="t3"
+                                {% if 'verao' in tipos_selecionados %}checked{% endif %}>
                             <label class="form-check-label" for="t3">Verão</label>
                         </div>
                     </div>
@@ -34,20 +41,23 @@
                     <div class="mb-4">
                         <label class="fw-bold mb-2">Regime</label>
                         <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="regime" value="remoto" id="r1">
+                            <input class="form-check-input filter-check" type="checkbox" name="regime" value="remoto" id="r1"
+                                {% if 'remoto' in regimes_selecionados %}checked{% endif %}>
                             <label class="form-check-label" for="r1">Remoto</label>
                         </div>
                         <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="regime" value="presencial" id="r2">
+                            <input class="form-check-input filter-check" type="checkbox" name="regime" value="presencial" id="r2"
+                                {% if 'presencial' in regimes_selecionados %}checked{% endif %}>
                             <label class="form-check-label" for="r2">Presencial</label>
                         </div>
                         <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="regime" value="hibrido" id="r3">
+                            <input class="form-check-input filter-check" type="checkbox" name="regime" value="hibrido" id="r3"
+                                {% if 'hibrido' in regimes_selecionados %}checked{% endif %}>
                             <label class="form-check-label" for="r3">Híbrido</label>
                         </div>
                     </div>
 
-                    <button type="submit" class="btn btn-dark w-100 rounded-pill">Aplicar Filtros</button>
+                    <button type="submit" class="btn btn-success w-100 rounded-pill fw-bold">Aplicar Filtros</button>
                 </form>
             </div>
         </div>
@@ -64,7 +74,6 @@
                     <div class="card h-100 border-0 shadow-sm p-3" style="border-radius: 20px;">
                         <div class="d-flex justify-content-between">
                             <span class="text-muted small">{{ vaga.data_publicacao|date:"d M" }}</span>
-                            <!--<i class="bi bi-heart text-danger"></i>-->  <!-- futuro butao de favorito -->
                         </div>
                         
                         <div class="mt-3">
@@ -72,98 +81,50 @@
                             <p class="text-muted small mb-3">{{ vaga.empresa }}</p>
                         </div>
 
-                        <div class="d-flex gap-2">
-                                    {% if vaga.tipo == 'verao' %}
-                                        <span class="badge rounded-pill bg-warning text-dark badge-tipo"> Verão</span>
-                                    {% elif vaga.tipo == 'curricular' %}
-                                        <span class="badge rounded-pill bg-primary badge-tipo"> Curricular</span>
-                                    {% elif vaga.tipo == 'profissional' %}
-                                        <span class="badge rounded-pill bg-info text-dark badge-tipo"> Profissional</span>
-                                    {% endif %}
+                        <div class="d-flex gap-2 mb-3">
+                            {% if vaga.tipo == 'verao' %}
+                                <span class="badge rounded-pill bg-warning text-dark">☀️ Verão</span>
+                            {% elif vaga.tipo == 'curricular' %}
+                                <span class="badge rounded-pill bg-primary">🎓 Curricular</span>
+                            {% elif vaga.tipo == 'profissional' %}
+                                <span class="badge rounded-pill bg-info text-dark">💼 Profissional</span>
+                            {% endif %}
 
-                                    {% if vaga.regime == 'remoto' %}
-                                        <span class="badge rounded-pill bg-secondary badge-tipo"> Remoto</span>
-                                    {% elif vaga.regime == 'hibrido' %}
-                                        <span class="badge rounded-pill bg-dark badge-tipo"> Híbrido</span>
-                                    {% else %}
-                                        <span class="badge rounded-pill border text-dark badge-tipo"> Presencial</span>
-                                    {% endif %}
-                                </div>
+                            {% if vaga.regime == 'remoto' %}
+                                <span class="badge rounded-pill bg-secondary">🏠 Remoto</span>
+                            {% elif vaga.regime == 'hibrido' %}
+                                <span class="badge rounded-pill bg-dark">🏢 Híbrido</span>
+                            {% else %}
+                                <span class="badge rounded-pill border text-dark">📍 Presencial</span>
+                            {% endif %}
+                        </div>
 
                         <p class="text-muted small flex-grow-1">{{ vaga.descricao|truncatewords:15 }}</p>
 
-                        <a href="{% url 'detalhe_vaga' vaga.slug %}" class="btn btn-dark w-100 rounded-pill mt-3">Saber mais</a>
+                        <a href="{% url 'detalhe_vaga' vaga.slug %}" class="btn btn-outline-success w-100 rounded-pill mt-3 fw-bold">Saber mais</a>
                     </div>
                 </div>
                 {% empty %}
                 <div class="col-12 text-center py-5">
-                    <p class="text-muted">Nenhuma vaga encontrada para estes filtros.</p>
+                    <div class="alert alert-light border rounded-4 p-5">
+                        <h5 class="text-muted">Nenhuma vaga encontrada para estes filtros.</h5>
+                        <a href="{% url 'home' %}" class="btn btn-link text-success fw-bold">Ver todas as vagas</a>
+                    </div>
                 </div>
                 {% endfor %}
             </div>
         </div>
-
     </div>
 </div>
 
 <style>
-    body {
-        background-color: #f4f6f9;
-        font-family: 'Poppins', sans-serif;
-        letter-spacing: 0.2px;
-    }
-
-    h2, h4, h5 {
-        font-weight: 600;
-    }
-
-    .card {
-        border-radius: 18px;
-        transition: all 0.25s ease;
-    }
-
-    .card:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 12px 25px rgba(0,0,0,0.08);
-    }
-
-    .btn-dark {
-        background-color: #19692c;
-        border: none;
-        font-weight: 500;
-        transition: all 0.2s ease;
-    }
-
-    .btn-dark:hover {
-        background-color: #19692c;;
-        transform: scale(1.02);
-    }
-
-    .bg-warning,
-    .bg-info,
-    .bg-light,
-    .border {
-    color: #000 !important;
-    }
-
-    .bg-primary,
-    .bg-secondary,
-    .bg-dark {
-        color: #fff !important;
-    }
-
-    input.form-control {
-        border-radius: 12px;
-        padding: 10px 14px;
-    }
-
-    .form-check-label {
-        font-weight: 500;
-    }
-
-    .container-fluid {
-        max-width: 1400px;
-    }
-
+    body { background-color: #f4f6f9; font-family: 'Poppins', sans-serif; }
+    .card { border-radius: 18px; transition: all 0.25s ease; }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 12px 25px rgba(0,0,0,0.08); }
+    .btn-success { background-color: #19692c; border: none; }
+    .btn-outline-success { color: #19692c; border-color: #19692c; }
+    .btn-outline-success:hover { background-color: #19692c; color: #fff; }
+    .form-check-input:checked { background-color: #19692c; border-color: #19692c; }
 </style>
+
 {% endblock %}
