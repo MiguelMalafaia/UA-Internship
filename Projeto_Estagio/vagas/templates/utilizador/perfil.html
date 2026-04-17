@@ -26,6 +26,10 @@
 
                     <hr class="my-4">
 
+                    <a href="{% url 'password_change' %}" class="btn btn-outline-success w-100 rounded-pill fw-bold mb-3">
+                        🔒 Alterar Password
+                    </a>
+
                     <form action="{% url 'logout' %}" method="post">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-outline-danger w-100 rounded-pill fw-bold">

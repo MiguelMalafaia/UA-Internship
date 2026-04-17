@@ -31,8 +31,6 @@ urlpatterns = [
         template_name='registration/login.html',
         redirect_authenticated_user=True  # ISTO resolve o teu problema
     ), name='login'), 
-
-    path('accounts/', include('django.contrib.auth.urls')),
     
     # Esta linha faz com que ao abrir o site, ele vá direto para /login/
     path('', RedirectView.as_view(url='/vagas-lista/'), name='index'), 
@@ -51,7 +49,18 @@ urlpatterns = [
     path('testes/', lista_vagas_testes, name='testes'),
 
     path('perfil/', perfil_utilizador, name='perfil'),
+
+    path('accounts/password_change/', auth_views.PasswordChangeView.as_view(
+        template_name='utilizador/alterar_password.html',
+        success_url='/accounts/password_change/done/'
+    ), name='password_change'),
+
+    path('accounts/password_change/done/', auth_views.PasswordChangeDoneView.as_view(
+        template_name='utilizador/password_alterada.html'
+    ), name='password_change_done'),
  
+
+    path('accounts/', include('django.contrib.auth.urls')),
     
 ]
 

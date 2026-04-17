@@ -152,7 +152,7 @@ def lista_vagas_testes(request):
 
 @login_required
 def perfil_utilizador(request):
-    return render(request, 'perfil.html')
+    return render(request, 'utilizador/perfil.html')
 
 def save_model(self, request, obj, form, change):
     if not change:
