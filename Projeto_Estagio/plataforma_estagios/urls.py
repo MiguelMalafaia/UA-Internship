@@ -21,7 +21,7 @@ from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
 from django.views.generic.base import RedirectView
 # Importamos todas as views necessárias da app vagas
-from vagas.views import lista_vagas, detalhe_vaga, sobre_nos, signup_view, signup_user, signup_empresa, lista_vagas_testes, perfil_utilizador, criar_vaga
+from vagas.views import lista_vagas, detalhe_vaga, sobre_nos, signup_view, signup_user, signup_empresa, lista_vagas_testes, perfil_utilizador, criar_vaga, remover_vaga, toggle_favorito
 
 
 urlpatterns = [
@@ -61,6 +61,10 @@ urlpatterns = [
  
 
     path('accounts/', include('django.contrib.auth.urls')),
+
+    path('vagas/remover/<slug:slug>/', remover_vaga, name='remover_vaga'),
+
+    path('vagas/favorito/<slug:slug>/', toggle_favorito, name='toggle_favorito'),
     
 ]
 

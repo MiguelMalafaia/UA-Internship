@@ -19,7 +19,7 @@
         body { 
             background-color: #f8f9fa; 
             font-family: 'Poppins', sans-serif; 
-            padding-top: var(--navbar-height); /* Evita que o conteúdo fique por baixo da navbar fixa */
+            padding-top: var(--navbar-height);
         }
 
         .navbar-ua { 
@@ -43,7 +43,6 @@
             transform: translateY(-1px);
         }
 
-        /* Botão de Publicar com estilo especial */
         .btn-publish {
             background-color: white;
             color: var(--curso-green) !important;
@@ -83,20 +82,17 @@
             <div class="d-flex align-items-center gap-3">
                 {% if user.is_authenticated %}
                     
-                    {# 1. BOTÃO CRIAR VAGA: Só aparece para Empresas #}
                     {% if user.tipo == 'empresa' %}
                         <a href="{% url 'criar_vaga' %}" class="btn btn-sm btn-publish rounded-pill px-3 fw-bold shadow-sm">
                             <i class="bi bi-plus-lg me-1"></i> Publicar Vaga
                         </a>
                     {% endif %}
 
-                    {# 2. PERFIL #}
                     <a href="{% url 'perfil' %}" class="nav-link-custom fw-bold">
                         <i class="bi bi-person-circle fs-5 me-1"></i> 
                         <span class="d-none d-lg-inline">{{ user.username }}</span>
                     </a>
 
-                    {# 3. LOGOUT #}
                     <form action="{% url 'logout' %}" method="post" class="d-inline">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-link nav-link-custom border-0 p-0" title="Sair">
@@ -105,7 +101,6 @@
                     </form>
 
                 {% else %}
-                    {# BOTÃO ENTRAR #}
                     <a href="{% url 'login' %}" class="btn btn-sm btn-light rounded-pill px-4 fw-bold text-success shadow-sm">
                         Entrar
                     </a>
@@ -113,6 +108,17 @@
             </div>
         </div>
     </nav>
+
+    {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-3" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
 
     <main class="py-4">
         <div class="container">

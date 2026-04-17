@@ -8,21 +8,79 @@
                 <div class="card-header bg-success text-white py-4 text-center">
                     <div class="display-4 mb-2">👤</div>
                     <h3 class="fw-bold mb-0">{{ user.username }}</h3>
-                    <p class="mb-0 text-white-50">Candidato UA</p>
+                    {% if user.tipo == 'empresa' %}
+                        <p class="mb-0 text-white-50">Empresa Parceira</p>
+                    {% else %}
+                        <p class="mb-0 text-white-50">Candidato UA</p>
+                    {% endif %}
                 </div>
                 <div class="card-body p-4">
                     <h5 class="fw-bold mb-3 border-bottom pb-2">Informações da Conta</h5>
-                    <div class="mb-3">
-                        <label class="text-muted small d-block">Nome Completo</label>
-                        <span class="fw-medium">{{ user.get_full_name|default:"Não definido" }}</span>
-                    </div>
-                    <div class="mb-3">
-                        <label class="text-muted small d-block">Email Institucional</label>
-                        <span class="fw-medium">{{ user.email }}</span>
-                    </div>
-                    
-                    <h5 class="fw-bold mt-4 mb-3 border-bottom pb-2">Atividade</h5>
-                    <p class="text-muted small">Ainda não te candidataste a nenhuma vaga.</p>
+
+                    {% if user.tipo == 'empresa' %}
+                        <div class="mb-3">
+                            <label class="text-muted small d-block">Nome da Empresa</label>
+                            <span class="fw-medium">{{ user.get_full_name|default:"Não definido" }}</span>
+                        </div>
+                        <div class="mb-3">
+                            <label class="text-muted small d-block">Email da Empresa</label>
+                            <span class="fw-medium">{{ user.email|default:"Não definido" }}</span>
+                        </div>
+                    {% else %}
+                        <div class="mb-3">
+                            <label class="text-muted small d-block">Nome Completo</label>
+                            <span class="fw-medium">{{ user.get_full_name|default:"Não definido" }}</span>
+                        </div>
+                        <div class="mb-3">
+                            <label class="text-muted small d-block">Email Institucional</label>
+                            <span class="fw-medium">{{ user.email|default:"Não definido" }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% if user.tipo == 'empresa' %}
+                        <h5 class="fw-bold mt-4 mb-3 border-bottom pb-2">Vagas Publicadas</h5>
+                        {% if vagas %}
+                            {% for vaga in vagas %}
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <div>
+                                        <span class="fw-medium">{{ vaga.titulo }}</span>
+                                        <small class="text-muted d-block">{{ vaga.data_publicacao|date:"d/m/Y" }}</small>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <a href="{% url 'detalhe_vaga' vaga.slug %}" class="btn btn-sm btn-outline-success rounded-pill">
+                                            Ver
+                                        </a>
+                                        <form action="{% url 'remover_vaga' vaga.slug %}" method="post" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill"
+                                                    onclick="return confirm('Tens a certeza que queres remover esta vaga?')">
+                                                Remover
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted small">Ainda não publicaste nenhuma vaga.</p>
+                        {% endif %}
+                    {% else %}
+                        <h5 class="fw-bold mt-4 mb-3 border-bottom pb-2">❤️ Vagas Favoritas</h5>
+                        {% if favoritos %}
+                            {% for vaga in favoritos %}
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <div>
+                                        <span class="fw-medium">{{ vaga.titulo }}</span>
+                                        <small class="text-muted d-block">{{ vaga.empresa }}</small>
+                                    </div>
+                                    <a href="{% url 'detalhe_vaga' vaga.slug %}" class="btn btn-sm btn-outline-success rounded-pill">
+                                        Ver
+                                    </a>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted small">Ainda não adicionaste nenhuma vaga aos favoritos.</p>
+                        {% endif %}
+                    {% endif %}
 
                     <hr class="my-4">
 

@@ -81,3 +81,12 @@ def criar_utilizador_empresa(sender, instance, created, **kwargs):
             
             # No futuro, aqui podes disparar um email para a empresa
             print(f"CONTA CRIADA: User {novo_user.username} | Pass: {password_temporaria}")
+
+
+class VagaFavorita(models.Model):
+    utilizador = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
+    vaga = models.ForeignKey(Vaga, on_delete=models.CASCADE)
+    data_adicionada = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('utilizador', 'vaga')  # Evita duplicados

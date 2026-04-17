@@ -1,13 +1,111 @@
 {% extends 'base_generic.html' %}
 
 {% block content %}
-<div class="container mt-5">
-    <h2>Publicar Nova Vaga de Estágio</h2>
-    <hr>
-    <form method="post" enctype="multipart/form-data" class="card p-4 shadow-sm">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn btn-primary">Publicar Agora</button>
-    </form>
+
+<style>
+    .form-label-custom {
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--curso-green);
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+
+        <div class="card border-0 rounded-4 shadow-sm p-4 p-md-5">
+            <h3 class="fw-bold mb-1" style="color: var(--curso-green);">Publicar Nova Vaga</h3>
+            <p class="text-muted mb-4">Preenche os detalhes da oportunidade de estágio.</p>
+            <hr class="mb-4 opacity-10">
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label-custom">Título</label>
+                    {{ form.titulo.errors }}
+                    <input type="text" name="titulo" value="{{ form.titulo.value|default:'' }}"
+                           class="form-control rounded-3" placeholder="Ex: Estágio em Desenvolvimento Web">
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label-custom">Tipo</label>
+                        {{ form.tipo.errors }}
+                        <select name="tipo" class="form-select rounded-3">
+                            {% for value, label in form.tipo.field.choices %}
+                                <option value="{{ value }}" {% if form.tipo.value == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-custom">Regime</label>
+                        {{ form.regime.errors }}
+                        <select name="regime" class="form-select rounded-3">
+                            {% for value, label in form.regime.field.choices %}
+                                <option value="{{ value }}" {% if form.regime.value == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label-custom">Localização</label>
+                    {{ form.localizacao.errors }}
+                    <input type="text" name="localizacao" value="{{ form.localizacao.value|default:'' }}"
+                           class="form-control rounded-3" placeholder="Ex: Aveiro, Portugal">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label-custom">Descrição</label>
+                    {{ form.descricao.errors }}
+                    <textarea name="descricao" rows="5"
+                              class="form-control rounded-3"
+                              placeholder="Descreve as responsabilidades, requisitos e benefícios...">{{ form.descricao.value|default:'' }}</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label-custom">Contacto</label>
+                    {{ form.contacto.errors }}
+                    <input type="text" name="contacto" value="{{ form.contacto.value|default:'' }}"
+                           class="form-control rounded-3" placeholder="Ex: geral@empresa.pt">
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label-custom">Data de Início</label>
+                        {{ form.data_inicio.errors }}
+                        <input type="date" name="data_inicio" value="{{ form.data_inicio.value|default:'' }}"
+                               class="form-control rounded-3">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-custom">Data de Fim</label>
+                        {{ form.data_fim.errors }}
+                        <input type="date" name="data_fim" value="{{ form.data_fim.value|default:'' }}"
+                               class="form-control rounded-3">
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label-custom">Logo da Empresa</label>
+                    {{ form.logo.errors }}
+                    <input type="file" name="logo" class="form-control rounded-3" accept="image/*">
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 rounded-pill fw-bold py-2">
+                    🚀 Publicar Vaga
+                </button>
+
+            </form>
+        </div>
+
+    </div>
 </div>
+
 {% endblock %}

@@ -1,11 +1,12 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Vaga, PedidoRegistoEmpresa
+from .models import Vaga, PedidoRegistoEmpresa, VagaFavorita
 from django.contrib import messages
 from .forms import CandidatoSignUpForm, VagaForm
 from django.contrib.auth.decorators import login_required
 import re # Função para verificar se os dados introduzidos estão de acordo com o formato correto (regex) 
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
+
 
 @login_required
 def lista_vagas(request):
@@ -38,9 +39,11 @@ def lista_vagas(request):
 
 @login_required
 def detalhe_vaga(request, slug):
-    # Procura a vaga pelo ID ou retorna erro 404 se não existir
     vaga = get_object_or_404(Vaga, slug=slug)
-    return render(request, 'vagas/detalhe.html', {'vaga': vaga})
+    favoritos = []
+    if request.user.tipo != 'empresa':
+        favoritos = Vaga.objects.filter(vagafavorita__utilizador=request.user)
+    return render(request, 'vagas/detalhe.html', {'vaga': vaga, 'favoritos': favoritos})
 
 
 def sobre_nos(request):
@@ -152,8 +155,13 @@ def lista_vagas_testes(request):
 
 @login_required
 def perfil_utilizador(request):
-    return render(request, 'utilizador/perfil.html')
-
+    contexto = {}
+    if request.user.tipo == 'empresa':
+        contexto['vagas'] = Vaga.objects.filter(empresa=request.user.username).order_by('-data_publicacao')
+    else:
+        contexto['favoritos'] = Vaga.objects.filter(vagafavorita__utilizador=request.user)
+    return render(request, 'utilizador/perfil.html', contexto)
+    
 def save_model(self, request, obj, form, change):
     if not change:
         # Se for criação, podes garantir que é empresa
@@ -163,15 +171,51 @@ def save_model(self, request, obj, form, change):
 
 @login_required
 def criar_vaga(request):
+    if request.user.tipo != 'empresa':
+        messages.error(request, "Não tens permissão para publicar vagas.")
+        return redirect('home')
+    
     if request.method == 'POST':
         form = VagaForm(request.POST, request.FILES)
         if form.is_valid():
             vaga = form.save(commit=False)
-            # Associamos automaticamente a vaga ao nome da empresa logada
-            vaga.empresa = request.user.username 
+            vaga.empresa = request.user.username
             vaga.save()
-            return redirect('home') # Redireciona para a tua rota de lista
+            return redirect('home')
     else:
         form = VagaForm()
     
     return render(request, 'vagas/criar_vaga.html', {'form': form})
+
+
+
+@login_required
+def remover_vaga(request, slug):
+    vaga = get_object_or_404(Vaga, slug=slug)
+    
+    if request.user.tipo != 'empresa':
+        messages.error(request, "Não tens permissão para remover vagas.")
+        return redirect('home')
+    
+    if vaga.empresa != request.user.username:
+        messages.error(request, "Não podes remover uma vaga que não é tua.")
+        return redirect('perfil')
+    
+    if request.method == 'POST':
+        vaga.delete()
+        messages.success(request, "Vaga removida com sucesso.")
+    
+    return redirect('perfil')
+
+
+@login_required
+def toggle_favorito(request, slug):
+    vaga = get_object_or_404(Vaga, slug=slug)
+    favorito, criado = VagaFavorita.objects.get_or_create(utilizador=request.user, vaga=vaga)
+    
+    if not criado:
+        # Já era favorito, então remove
+        favorito.delete()
+    
+    # Redireciona de volta para a página onde estava
+    return redirect(request.META.get('HTTP_REFERER', 'home'))
