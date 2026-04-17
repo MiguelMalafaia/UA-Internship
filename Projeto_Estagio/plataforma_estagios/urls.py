@@ -26,6 +26,13 @@ from vagas.views import lista_vagas, detalhe_vaga, sobre_nos, signup_view, signu
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+
+    path('accounts/login/', auth_views.LoginView.as_view(
+        template_name='registration/login.html',
+        redirect_authenticated_user=True  # ISTO resolve o teu problema
+    ), name='login'), 
+
+    path('accounts/', include('django.contrib.auth.urls')),
     
     # Esta linha faz com que ao abrir o site, ele vá direto para /login/
     path('', RedirectView.as_view(url='/vagas-lista/'), name='index'), 
@@ -34,8 +41,6 @@ urlpatterns = [
     path('vaga/<slug:slug>/', detalhe_vaga, name='detalhe_vaga'),
     path('sobre/', sobre_nos, name='sobre'),
     
-    path('login/', auth_views.LoginView.as_view(), name='login'),
-    path('accounts/', include('django.contrib.auth.urls')),
     path('signup/', signup_view, name='signup'),
     path('signup/candidato/', signup_user, name='signup_user'),
     path('signup/empresa/', signup_empresa, name='signup_empresa'),
@@ -46,7 +51,7 @@ urlpatterns = [
     path('testes/', lista_vagas_testes, name='testes'),
 
     path('perfil/', perfil_utilizador, name='perfil'),
-    
+ 
     
 ]
 

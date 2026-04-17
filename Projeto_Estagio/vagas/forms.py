@@ -8,7 +8,7 @@ class CandidatoSignUpForm(UserCreationForm):
 
     class Meta(UserCreationForm.Meta):
         model = CustomUser
-        fields = ('username', 'email')
+        fields = ('first_name','last_name','username', 'email')
 
     def save(self, commit=True):
         user = super().save(commit=False)

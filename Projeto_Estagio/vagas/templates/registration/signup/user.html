@@ -3,24 +3,42 @@
 {% block content %}
 <div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-md-5">
-            <div class="card shadow-sm border-0 p-4">
+        <div class="col-md-6"> <div class="card shadow-sm border-0 p-4">
                 <h3 class="text-center fw-bold mb-4">Registo de Candidato UA</h3>
                 
                 <form method="post" novalidate>
                     {% csrf_token %}
                     
-                    {% for field in form %}
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">{{ field.label }}</label>
-                            {{ field }}
-                            {% if field.help_text %}
-                                <div class="form-text text-muted small">{{ field.help_text }}</div>
-                            {% endif %}
-                            {% for error in field.errors %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Primeiro Nome</label>
+                            {{ form.first_name }}
+                            {% for error in form.first_name.errors %}
                                 <div class="text-danger small">{{ error }}</div>
                             {% endfor %}
                         </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Último Nome</label>
+                            {{ form.last_name }}
+                            {% for error in form.last_name.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    {% for field in form %}
+                        {% if field.name != 'first_name' and field.name != 'last_name' %}
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                    <div class="form-text text-muted small">{{ field.help_text }}</div>
+                                {% endif %}
+                                {% for error in field.errors %}
+                                    <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
                     {% endfor %}
 
                     <button type="submit" class="btn btn-primary w-100 mt-3 rounded-pill fw-bold">
@@ -38,15 +56,22 @@
 </div>
 
 <style>
-    /* Estilo rápido para as caixas do Django ficarem bonitas como as do teu login */
-    input {
+    /* Estilo atualizado para garantir consistência */
+    input, select, textarea {
         display: block;
         width: 100%;
-        padding: 0.375rem 0.75rem;
+        padding: 0.5rem 0.75rem;
         font-size: 1rem;
         border: 1px solid #ced4da;
         border-radius: 8px;
         margin-top: 5px;
+        transition: border-color 0.15s ease-in-out;
     }
+    input:focus {
+        border-color: #0d6efd;
+        outline: 0;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+    .text-danger { font-size: 0.85rem; margin-top: 4px; }
 </style>
 {% endblock %}

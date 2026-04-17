@@ -42,17 +42,21 @@ def detalhe_vaga(request, slug):
     vaga = get_object_or_404(Vaga, slug=slug)
     return render(request, 'vagas/detalhe.html', {'vaga': vaga})
 
-@login_required 
+
 def sobre_nos(request):
     # Renderiza a página sobre o curso
     return render(request, 'vagas/sobre.html')
 
 # 1. Página de escolha (os dois botões)
 def signup_view(request):
+    if request.user.is_authenticated:
+        return redirect('home')
     return render(request, 'registration/signup.html')
 
 # 2. Registo de Candidato
 def signup_user(request):
+    if request.user.is_authenticated:
+        return redirect('home')
     if request.method == 'POST':
         form = CandidatoSignUpForm(request.POST) # Usa o form personalizado
         if form.is_valid():
@@ -67,6 +71,8 @@ def signup_user(request):
     return render(request, 'registration/signup/user.html', {'form': form})
 
 def signup_empresa(request):
+    if request.user.is_authenticated:
+        return redirect('home')
     if request.method == 'POST':
         nome = request.POST.get('nome','').strip()
         nif = request.POST.get('nif','').strip()

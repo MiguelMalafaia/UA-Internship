@@ -128,8 +128,9 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 # --- Configurações de Autenticação ---
-LOGIN_URL = 'login'              # Usa o name='login' do urls.py
+LOGIN_URL = 'login'          
 LOGIN_REDIRECT_URL = 'home'      #
 LOGOUT_REDIRECT_URL = 'login'    #
+REDIRECT_IF_AUTHENTICATED = True
 
 AUTH_USER_MODEL = 'vagas.CustomUser'
