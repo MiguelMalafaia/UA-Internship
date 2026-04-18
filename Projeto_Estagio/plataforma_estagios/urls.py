@@ -21,7 +21,7 @@ from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
 from django.views.generic.base import RedirectView
 # Importamos todas as views necessárias da app vagas
-from vagas.views import lista_vagas, detalhe_vaga, sobre_nos, signup_view, signup_user, signup_empresa, lista_vagas_testes, perfil_utilizador, criar_vaga, remover_vaga, toggle_favorito
+from vagas.views import lista_vagas, detalhe_vaga, sobre_nos, signup_view, signup_user, signup_empresa, lista_vagas_testes, perfil_utilizador, criar_vaga, remover_vaga, toggle_favorito, editar_vaga, gestao_dashboard, gestao_aprovar, gestao_rejeitar, gestao_restaurar, gestao_eliminar, gestao_remover_utilizador
 
 
 urlpatterns = [
@@ -65,6 +65,16 @@ urlpatterns = [
     path('vagas/remover/<slug:slug>/', remover_vaga, name='remover_vaga'),
 
     path('vagas/favorito/<slug:slug>/', toggle_favorito, name='toggle_favorito'),
+
+    path('vagas/editar/<slug:slug>/', editar_vaga, name='editar_vaga'),
+
+    #Urls para o controlo da STAFF
+    path('gestao/', gestao_dashboard, name='gestao_dashboard'),
+    path('gestao/aprovar/<int:pk>/', gestao_aprovar, name='gestao_aprovar'),
+    path('gestao/rejeitar/<int:pk>/', gestao_rejeitar, name='gestao_rejeitar'),
+    path('gestao/restaurar/<int:pk>/', gestao_restaurar, name='gestao_restaurar'),
+    path('gestao/eliminar/<int:pk>/', gestao_eliminar, name='gestao_eliminar'),
+    path('gestao/remover-utilizador/<int:pk>/', gestao_remover_utilizador, name='gestao_remover_utilizador'),
     
 ]
 

@@ -76,6 +76,11 @@
                 <div class="d-none d-md-flex border-start ps-3 gap-3">
                     <a href="{% url 'home' %}" class="nav-link-custom">Início</a>
                     <a href="{% url 'sobre' %}" class="nav-link-custom">Sobre o Curso</a>
+                    {% if user.is_staff %}
+                        <a href="{% url 'gestao_dashboard' %}" class="nav-link-custom">
+                            <i class="bi bi-gear-fill me-1"></i> Gestão
+                        </a>
+                    {% endif %}
                 </div>
             </div>
 

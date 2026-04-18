@@ -50,6 +50,9 @@
                                         <a href="{% url 'detalhe_vaga' vaga.slug %}" class="btn btn-sm btn-outline-success rounded-pill">
                                             Ver
                                         </a>
+                                        <a href="{% url 'editar_vaga' vaga.slug %}" class="btn btn-sm btn-outline-primary rounded-pill">
+                                            Editar
+                                        </a>
                                         <form action="{% url 'remover_vaga' vaga.slug %}" method="post" class="d-inline">
                                             {% csrf_token %}
                                             <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill"

@@ -1,0 +1,381 @@
+{% extends 'base_generic.html' %}
+
+{% block content %}
+
+<style>
+    .nav-tabs .nav-link {
+        color: var(--curso-green);
+        font-weight: 600;
+    }
+    .nav-tabs .nav-link.active {
+        color: var(--curso-green);
+        border-bottom: 3px solid var(--curso-green);
+    }
+    .badge-pendente { background-color: #ffc107; color: #000; }
+    .badge-aprovado { background-color: #198754; }
+    .badge-rejeitado { background-color: #dc3545; }
+</style>
+
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0" style="color: var(--curso-green);">⚙️ Painel de Gestão</h3>
+        <p class="text-muted small mb-0">Bem-vindo, {{ user.username }}</p>
+    </div>
+</div>
+
+<!-- Cards de resumo -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 rounded-4 shadow-sm p-3 text-center">
+            <div class="fw-bold fs-2 text-warning">{{ pendentes.count }}</div>
+            <div class="text-muted small">Pedidos Pendentes</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 rounded-4 shadow-sm p-3 text-center">
+            <div class="fw-bold fs-2 text-success">{{ aprovados.count }}</div>
+            <div class="text-muted small">Empresas Aprovadas</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 rounded-4 shadow-sm p-3 text-center">
+            <div class="fw-bold fs-2" style="color: var(--curso-green);">{{ vagas.count }}</div>
+            <div class="text-muted small">Vagas Publicadas</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 rounded-4 shadow-sm p-3 text-center">
+            <div class="fw-bold fs-2 text-primary">{{ utilizadores.count }}</div>
+            <div class="text-muted small">Utilizadores</div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="card border-0 rounded-4 shadow-sm">
+    <div class="card-body p-4">
+        <ul class="nav nav-tabs mb-4" id="gestaoTabs">
+            <li class="nav-item">
+                <a class="nav-link active" data-bs-toggle="tab" href="#pendentes">
+                    Pendentes
+                    {% if pendentes.count > 0 %}
+                        <span class="badge badge-pendente ms-1">{{ pendentes.count }}</span>
+                    {% endif %}
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#aprovados">Aprovados</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#rejeitados">🗑️ Rejeitados</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#utilizadores">Utilizadores</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#vagas">Vagas</a>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+
+            <!-- PENDENTES -->
+            <div class="tab-pane fade show active" id="pendentes">
+                {% if pendentes %}
+                    {% for pedido in pendentes %}
+                        <div class="card border-0 bg-light rounded-4 p-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="fw-bold mb-1">{{ pedido.nome_empresa }}</h6>
+                                    <small class="text-muted d-block">NIF: {{ pedido.nif }}</small>
+                                    <small class="text-muted d-block">Email: {{ pedido.email_contacto }}</small>
+                                    <small class="text-muted d-block">Certidão: {{ pedido.codigo_certidao }}</small>
+                                    <small class="text-muted d-block">Pedido em: {{ pedido.data_pedido|date:"d/m/Y H:i" }}</small>
+                                </div>
+                                <div class="d-flex flex-column gap-2">
+                                    <form action="{% url 'gestao_aprovar' pedido.pk %}" method="post">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-success rounded-pill w-100">
+                                            ✅ Aprovar
+                                        </button>
+                                    </form>
+                                    <button type="button" class="btn btn-sm btn-danger rounded-pill"
+                                            data-bs-toggle="modal" data-bs-target="#modalRejeitar{{ pedido.pk }}">
+                                        ❌ Rejeitar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal Rejeitar -->
+                        <div class="modal fade" id="modalRejeitar{{ pedido.pk }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content rounded-4">
+                                    <div class="modal-header border-0">
+                                        <h5 class="modal-title fw-bold">Rejeitar Pedido</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <form action="{% url 'gestao_rejeitar' pedido.pk %}" method="post">
+                                        {% csrf_token %}
+                                        <div class="modal-body">
+                                            <p class="text-muted">Tens a certeza que queres rejeitar o pedido de <strong>{{ pedido.nome_empresa }}</strong>?</p>
+                                            <label class="form-label fw-bold">Razão (opcional)</label>
+                                            <textarea name="razao" class="form-control rounded-3" rows="3"
+                                                      placeholder="Ex: Documentação inválida..."></textarea>
+                                        </div>
+                                        <div class="modal-footer border-0">
+                                            <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+                                            <button type="submit" class="btn btn-danger rounded-pill">Rejeitar</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center py-4">Não há pedidos pendentes.</p>
+                {% endif %}
+            </div>
+
+            <!-- APROVADOS -->
+            <div class="tab-pane fade" id="aprovados">
+                {% if aprovados %}
+                    {% for pedido in aprovados %}
+                        <div class="card border-0 bg-light rounded-4 p-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="fw-bold mb-1">{{ pedido.nome_empresa }}</h6>
+                                    <small class="text-muted d-block">Email: {{ pedido.email_contacto }}</small>
+                                    <small class="text-muted d-block">Aprovado em: {{ pedido.data_decisao|date:"d/m/Y H:i" }}</small>
+                                    <small class="text-muted d-block">Aprovado por: {{ pedido.decidido_por }}</small>
+                                    {% if pedido.password_temporaria %}
+                                        <div class="mt-2 p-2 bg-white rounded-3 border">
+                                            <small class="d-block"><strong>Username:</strong> {{ pedido.username_criado }}</small>
+                                            <small class="d-block"><strong>Password temporária:</strong>
+                                                <code>{{ pedido.password_temporaria }}</code>
+                                            </small>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="d-flex flex-column gap-2 ms-3">
+                                    <span class="badge badge-aprovado rounded-pill px-3 py-2">✅ Aprovado</span>
+                                    {% if pedido.username_criado %}
+                                        {% for u in utilizadores %}
+                                            {% if u.username == pedido.username_criado %}
+                                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill"
+                                                        data-bs-toggle="modal" data-bs-target="#modalRemoverEmpresa{{ u.pk }}">
+                                                    🗑️ Remover
+                                                </button>
+
+                                                <!-- Modal Remover Empresa -->
+                                                <div class="modal fade" id="modalRemoverEmpresa{{ u.pk }}" tabindex="-1">
+                                                    <div class="modal-dialog">
+                                                        <div class="modal-content rounded-4">
+                                                            <div class="modal-header border-0">
+                                                                <h5 class="modal-title fw-bold">Remover Empresa</h5>
+                                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <p class="text-muted">Tens a certeza que queres remover a empresa <strong>{{ pedido.nome_empresa }}</strong>? Esta ação não pode ser desfeita.</p>
+                                                            </div>
+                                                            <div class="modal-footer border-0">
+                                                                <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+                                                                <form action="{% url 'gestao_remover_utilizador' u.pk %}" method="post">
+                                                                    {% csrf_token %}
+                                                                    <button type="submit" class="btn btn-danger rounded-pill">Remover</button>
+                                                                </form>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center py-4">Não há empresas aprovadas.</p>
+                {% endif %}
+            </div>
+
+            <!-- REJEITADOS -->
+            <div class="tab-pane fade" id="rejeitados">
+                {% if rejeitados %}
+                    {% for pedido in rejeitados %}
+                        <div class="card border-0 bg-light rounded-4 p-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="fw-bold mb-1">{{ pedido.nome_empresa }}</h6>
+                                    <small class="text-muted d-block">Email: {{ pedido.email_contacto }}</small>
+                                    <small class="text-muted d-block">Rejeitado em: {{ pedido.data_decisao|date:"d/m/Y H:i" }}</small>
+                                    {% if pedido.razao_rejeicao %}
+                                        <small class="text-danger d-block">Razão: {{ pedido.razao_rejeicao }}</small>
+                                    {% endif %}
+                                </div>
+                                <div class="d-flex flex-column gap-2">
+                                    <form action="{% url 'gestao_restaurar' pedido.pk %}" method="post">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-success rounded-pill w-100">
+                                            🔄 Restaurar
+                                        </button>
+                                    </form>
+                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill"
+                                            data-bs-toggle="modal" data-bs-target="#modalEliminar{{ pedido.pk }}">
+                                        🗑️ Eliminar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal Eliminar -->
+                        <div class="modal fade" id="modalEliminar{{ pedido.pk }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content rounded-4">
+                                    <div class="modal-header border-0">
+                                        <h5 class="modal-title fw-bold">Eliminar Definitivamente</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p class="text-muted">Tens a certeza que queres eliminar definitivamente o pedido de <strong>{{ pedido.nome_empresa }}</strong>? Esta ação não pode ser desfeita.</p>
+                                    </div>
+                                    <div class="modal-footer border-0">
+                                        <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+                                        <form action="{% url 'gestao_eliminar' pedido.pk %}" method="post">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-danger rounded-pill">Eliminar</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center py-4">Não há pedidos rejeitados.</p>
+                {% endif %}
+            </div>
+
+            <!-- UTILIZADORES -->
+            <div class="tab-pane fade" id="utilizadores">
+                {% if utilizadores %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Tipo</th>
+                                    <th>Membro desde</th>
+                                    <th>Staff</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for u in utilizadores %}
+                                    <tr>
+                                        <td class="fw-medium">{{ u.username }}</td>
+                                        <td class="text-muted">{{ u.email }}</td>
+                                        <td>
+                                            {% if u.tipo == 'empresa' %}
+                                                <span class="badge bg-primary rounded-pill">Empresa</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary rounded-pill">Candidato</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-muted small">{{ u.date_joined|date:"d/m/Y" }}</td>
+                                        <td>
+                                            {% if u.is_staff %}
+                                                <span class="badge bg-warning text-dark rounded-pill">Staff</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if u != request.user %}
+                                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill"
+                                                        data-bs-toggle="modal" data-bs-target="#modalRemoverUser{{ u.pk }}">
+                                                    🗑️ Remover
+                                                </button>
+
+                                                <!-- Modal Remover Utilizador -->
+                                                <div class="modal fade" id="modalRemoverUser{{ u.pk }}" tabindex="-1">
+                                                    <div class="modal-dialog">
+                                                        <div class="modal-content rounded-4">
+                                                            <div class="modal-header border-0">
+                                                                <h5 class="modal-title fw-bold">Remover Utilizador</h5>
+                                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <p class="text-muted">Tens a certeza que queres remover o utilizador <strong>{{ u.username }}</strong>? Esta ação não pode ser desfeita.</p>
+                                                            </div>
+                                                            <div class="modal-footer border-0">
+                                                                <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+                                                                <form action="{% url 'gestao_remover_utilizador' u.pk %}" method="post">
+                                                                    {% csrf_token %}
+                                                                    <button type="submit" class="btn btn-danger rounded-pill">Remover</button>
+                                                                </form>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center py-4">Não há utilizadores.</p>
+                {% endif %}
+            </div>
+
+            <!-- VAGAS -->
+            <div class="tab-pane fade" id="vagas">
+                {% if vagas %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Título</th>
+                                    <th>Empresa</th>
+                                    <th>Tipo</th>
+                                    <th>Publicada em</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for vaga in vagas %}
+                                    <tr>
+                                        <td class="fw-medium">{{ vaga.titulo }}</td>
+                                        <td class="text-muted">{{ vaga.empresa }}</td>
+                                        <td>
+                                            {% if vaga.tipo == 'curricular' %}
+                                                <span class="badge bg-primary rounded-pill">Curricular</span>
+                                            {% elif vaga.tipo == 'verao' %}
+                                                <span class="badge bg-warning text-dark rounded-pill">Verão</span>
+                                            {% else %}
+                                                <span class="badge bg-info text-dark rounded-pill">Profissional</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-muted small">{{ vaga.data_publicacao|date:"d/m/Y" }}</td>
+                                        <td>
+                                            <a href="{% url 'detalhe_vaga' vaga.slug %}" class="btn btn-sm btn-outline-success rounded-pill">
+                                                Ver
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center py-4">Não há vagas publicadas.</p>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

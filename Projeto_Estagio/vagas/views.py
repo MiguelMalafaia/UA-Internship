@@ -1,11 +1,12 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Vaga, PedidoRegistoEmpresa, VagaFavorita
+from .models import Vaga, PedidoRegistoEmpresa, VagaFavorita, CustomUser
 from django.contrib import messages
 from .forms import CandidatoSignUpForm, VagaForm
 from django.contrib.auth.decorators import login_required
 import re # Função para verificar se os dados introduzidos estão de acordo com o formato correto (regex) 
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 
 
 @login_required
@@ -219,3 +220,135 @@ def toggle_favorito(request, slug):
     
     # Redireciona de volta para a página onde estava
     return redirect(request.META.get('HTTP_REFERER', 'home'))
+
+
+@login_required
+def editar_vaga(request, slug):
+    vaga = get_object_or_404(Vaga, slug=slug)
+
+    if request.user.tipo != 'empresa':
+        messages.error(request, "Não tens permissão para editar vagas.")
+        return redirect('home')
+
+    if vaga.empresa != request.user.username:
+        messages.error(request, "Não podes editar uma vaga que não é tua.")
+        return redirect('perfil')
+
+    if request.method == 'POST':
+        form = VagaForm(request.POST, request.FILES, instance=vaga)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Vaga atualizada com sucesso.")
+            return redirect('detalhe_vaga', slug=vaga.slug)
+    else:
+        form = VagaForm(instance=vaga)
+
+    return render(request, 'vagas/editar_vaga.html', {'form': form, 'vaga': vaga})
+
+
+@login_required
+def gestao_dashboard(request):
+    if not request.user.is_staff:
+        messages.error(request, "Não tens permissão para aceder a esta página.")
+        return redirect('home')
+    
+    pendentes = PedidoRegistoEmpresa.objects.filter(estado='pendente').order_by('-data_pedido')
+    aprovados = PedidoRegistoEmpresa.objects.filter(estado='aprovado').order_by('-data_decisao')
+    rejeitados = PedidoRegistoEmpresa.objects.filter(estado='rejeitado').order_by('-data_decisao')
+    utilizadores = CustomUser.objects.all().order_by('-date_joined')
+    vagas = Vaga.objects.all().order_by('-data_publicacao')
+
+    return render(request, 'gestao/dashboard.html', {
+        'pendentes': pendentes,
+        'aprovados': aprovados,
+        'rejeitados': rejeitados,
+        'utilizadores': utilizadores,
+        'vagas': vagas,
+    })
+
+@login_required
+def gestao_aprovar(request, pk):
+    if not request.user.is_staff:
+        return redirect('home')
+    
+    pedido = get_object_or_404(PedidoRegistoEmpresa, pk=pk)
+    pedido.estado = 'aprovado'
+    pedido.processado = True
+    pedido.data_decisao = timezone.now()
+    pedido.decidido_por = request.user
+    pedido.save()
+
+    # Vai buscar a password que foi guardada pelo signal
+    pedido.refresh_from_db()
+    if pedido.password_temporaria:
+        messages.success(request, 
+            f"Empresa {pedido.nome_empresa} aprovada! "
+            f"Username: {pedido.nome_empresa.replace(' ', '_').lower()} | "
+            f"Password temporária: {pedido.password_temporaria}"
+        )
+    else:
+        messages.warning(request, f"Empresa {pedido.nome_empresa} aprovada, mas a conta já existia.")
+    
+    return redirect('gestao_dashboard')
+
+@login_required
+def gestao_rejeitar(request, pk):
+    if not request.user.is_staff:
+        return redirect('home')
+
+    pedido = get_object_or_404(PedidoRegistoEmpresa, pk=pk)
+    
+    if request.method == 'POST':
+        razao = request.POST.get('razao', '').strip()
+        pedido.estado = 'rejeitado'
+        pedido.razao_rejeicao = razao
+        pedido.data_decisao = timezone.now()
+        pedido.decidido_por = request.user
+        pedido.save()
+        messages.success(request, f"Pedido de {pedido.nome_empresa} rejeitado.")
+    
+    return redirect('gestao_dashboard')
+
+@login_required
+def gestao_restaurar(request, pk):
+    if not request.user.is_staff:
+        return redirect('home')
+
+    pedido = get_object_or_404(PedidoRegistoEmpresa, pk=pk)
+    pedido.estado = 'pendente'
+    pedido.processado = False
+    pedido.razao_rejeicao = None
+    pedido.data_decisao = None
+    pedido.decidido_por = None
+    pedido.save()
+
+    messages.success(request, f"Pedido de {pedido.nome_empresa} restaurado.")
+    return redirect('gestao_dashboard')
+
+@login_required
+def gestao_eliminar(request, pk):
+    if not request.user.is_staff:
+        return redirect('home')
+
+    pedido = get_object_or_404(PedidoRegistoEmpresa, pk=pk)
+    if request.method == 'POST':
+        pedido.delete()
+        messages.success(request, "Pedido eliminado definitivamente.")
+    
+    return redirect('gestao_dashboard')
+
+@login_required
+def gestao_remover_utilizador(request, pk):
+    if not request.user.is_staff:
+        return redirect('home')
+    
+    utilizador = get_object_or_404(CustomUser, pk=pk)
+    
+    if request.method == 'POST':
+        if utilizador == request.user:
+            messages.error(request, "Não podes remover a tua própria conta.")
+            return redirect('gestao_dashboard')
+        utilizador.delete()
+        messages.success(request, f"Utilizador {utilizador.username} removido com sucesso.")
+    
+    return redirect('gestao_dashboard')
