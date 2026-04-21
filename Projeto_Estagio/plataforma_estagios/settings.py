@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'vagas',         #
+    #'django.contrib.sites',
 ]
 
 MIDDLEWARE = [
@@ -134,3 +135,10 @@ LOGOUT_REDIRECT_URL = 'login'    #
 REDIRECT_IF_AUTHENTICATED = True
 
 AUTH_USER_MODEL = 'vagas.CustomUser'
+
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+
+# Para desenvolvimento
+#SITE_ID = 1
+PASSWORD_RESET_TIMEOUT = 86400  # 24 horas
