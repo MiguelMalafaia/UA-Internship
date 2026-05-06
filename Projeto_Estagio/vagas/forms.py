@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import UserCreationForm, PasswordChangeForm
 from .models import CustomUser, Vaga, PedidoRegistoEmpresa
 
 # 1. Formulário para Candidatos (Alunos)
@@ -12,12 +12,12 @@ class CandidatoSignUpForm(UserCreationForm):
 
     def save(self, commit=True):
         user = super().save(commit=False)
-        user.tipo = 'candidato' # Define o tipo automaticamente
+        user.tipo = 'candidato'
         if commit:
             user.save()
         return user
 
-# 2. Formulário para Pedido de Empresa (O que estava a faltar!)
+# 2. Formulário para Pedido de Empresa
 class EmpresaSignUpForm(forms.ModelForm):
     class Meta:
         model = PedidoRegistoEmpresa
@@ -29,9 +29,20 @@ class VagaForm(forms.ModelForm):
         model = Vaga
         fields = [
             'titulo', 'tipo', 'regime', 'localizacao', 
-            'descricao', 'contacto', 'data_inicio', 'data_fim', 'logo'
+            'descricao', 'contacto', 'data_inicio', 'data_fim'
         ]
         widgets = {
             'data_inicio': forms.DateInput(attrs={'type': 'date'}),
             'data_fim': forms.DateInput(attrs={'type': 'date'}),
         }
+
+# 4. Formulário para Alterar Password
+class CustomPasswordChangeForm(PasswordChangeForm):
+    def clean_new_password1(self):
+        old_password = self.cleaned_data.get('old_password')
+        new_password = self.cleaned_data.get('new_password1')
+        
+        if old_password and new_password and old_password == new_password:
+            raise forms.ValidationError("A nova password não pode ser igual à antiga.")
+        
+        return new_password

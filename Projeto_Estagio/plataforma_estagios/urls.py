@@ -4,8 +4,8 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
 from django.views.generic.base import RedirectView
-from vagas.views import lista_vagas, detalhe_vaga, sobre_nos, signup_view, signup_user, signup_empresa, lista_vagas_testes, perfil_utilizador, criar_vaga, remover_vaga, toggle_favorito, editar_vaga, gestao_dashboard, gestao_aprovar, gestao_rejeitar, gestao_restaurar, gestao_eliminar, gestao_remover_utilizador
-
+from vagas.views import lista_vagas, detalhe_vaga, sobre_nos, signup_view, signup_user, signup_empresa, lista_vagas_testes, perfil_utilizador, criar_vaga, remover_vaga, toggle_favorito, editar_vaga, gestao_dashboard, gestao_aprovar, gestao_rejeitar, gestao_restaurar, gestao_eliminar, gestao_remover_utilizador, gestao_remover_vaga
+from vagas.forms import CustomPasswordChangeForm
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -33,7 +33,8 @@ urlpatterns = [
 
     path('accounts/password_change/', auth_views.PasswordChangeView.as_view(
         template_name='utilizador/alterar_password.html',
-        success_url='/accounts/password_change/done/'
+        success_url='/accounts/password_change/done/',
+        form_class=CustomPasswordChangeForm
     ), name='password_change'),
 
     path('accounts/password_change/done/', auth_views.PasswordChangeDoneView.as_view(
@@ -68,6 +69,8 @@ urlpatterns = [
         template_name='registration/password_reset/password_reset_confirm.html',
         success_url='/accounts/reset/done/',
     ), name='password_reset_confirm'),
+
+    path('gestao/remover-vaga/<slug:slug>/', gestao_remover_vaga, name='gestao_remover_vaga'),
 
     path('accounts/', include('django.contrib.auth.urls')),
 ]

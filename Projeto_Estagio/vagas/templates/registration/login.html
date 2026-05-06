@@ -36,6 +36,10 @@
         border: 1px solid #e0e0e0;
     }
 
+    .input-group .form-control {
+        border-radius: 12px 0 0 12px;
+    }
+
     .form-control:focus {
         border-color: var(--curso-green);
         box-shadow: 0 0 0 0.25rem rgba(33, 136, 56, 0.1);
@@ -69,12 +73,22 @@
                     
                     <div class="mb-3">
                         <label class="form-label fw-semibold small">Utilizador</label>
-                        <input type="text" name="username" class="form-control" placeholder="O seu username" required>
+                        <input type="text" name="username" class="form-control" 
+                               placeholder="O seu username"
+                               value="{{ request.POST.username }}"
+                               required>
                     </div>
 
                     <div class="mb-4">
                         <label class="form-label fw-semibold small">Palavra-passe</label>
-                        <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                        <div class="input-group">
+                            <input type="password" name="password" id="password" 
+                                   class="form-control" placeholder="••••••••" required>
+                            <button type="button" class="btn btn-outline-secondary" id="togglePassword"
+                                    style="border-radius: 0 12px 12px 0; border-color: #e0e0e0;">
+                                <i class="bi bi-eye" id="toggleIcon"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <button type="submit" class="btn btn-login btn-success w-100 text-white shadow-sm mb-3">
@@ -101,4 +115,21 @@
         </div>
     </div>
 </div>
+
+<script>
+    const togglePassword = document.getElementById('togglePassword');
+    const password = document.getElementById('password');
+    const toggleIcon = document.getElementById('toggleIcon');
+
+    togglePassword.addEventListener('click', function() {
+        if (password.type === 'password') {
+            password.type = 'text';
+            toggleIcon.className = 'bi bi-eye-slash';
+        } else {
+            password.type = 'password';
+            toggleIcon.className = 'bi bi-eye';
+        }
+    });
+</script>
+
 {% endblock %}

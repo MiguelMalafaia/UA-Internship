@@ -26,7 +26,7 @@
 
                     <div class="mb-3">
                         <label class="form-label fw-bold">NIF</label>
-                        <input type="text" name="nif" 
+                        <input type="text" name="nif" id="nif"
                                class="form-control {% if erros.nif %}is-invalid{% endif %}" 
                                value="{{ dados.nif|default:'' }}" 
                                maxlength="9" 
@@ -51,9 +51,10 @@
 
                     <div class="mb-3">
                         <label class="form-label fw-bold">Código de Certidão Permanente</label>
-                        <input type="text" name="certidao" 
+                        <input type="text" name="certidao" id="certidao"
                                class="form-control {% if erros.certidao %}is-invalid{% endif %}" 
                                value="{{ dados.certidao|default:'' }}" 
+                               maxlength="14"
                                placeholder="0000-0000-0000" required>
                         {% if erros.certidao %}
                             <div class="invalid-feedback fw-bold">{{ erros.certidao }}</div>
@@ -78,4 +79,39 @@
         </div>
     </div>
 </div>
+
+<script>
+    const certidao = document.getElementById('certidao');
+
+    certidao.addEventListener('input', function (e) {
+        let valor = this.value.replace(/\D/g, '');
+
+        if (valor.length > 4) {
+            valor = valor.slice(0, 4) + '-' + valor.slice(4);
+        }
+        if (valor.length > 9) {
+            valor = valor.slice(0, 9) + '-' + valor.slice(9);
+        }
+
+        this.value = valor.slice(0, 14);
+    });
+
+    certidao.addEventListener('keydown', function (e) {
+        if (e.key === 'Backspace') {
+            const pos = this.selectionStart;
+            if (this.value[pos - 1] === '-') {
+                e.preventDefault();
+                this.value = this.value.slice(0, pos - 1) + this.value.slice(pos);
+                this.setSelectionRange(pos - 1, pos - 1);
+            }
+        }
+    });
+
+    const nif = document.getElementById('nif');
+
+    nif.addEventListener('input', function() {
+        this.value = this.value.replace(/\D/g, '');
+    });
+</script>
+
 {% endblock %}

@@ -352,3 +352,16 @@ def gestao_remover_utilizador(request, pk):
         messages.success(request, f"Utilizador {utilizador.username} removido com sucesso.")
     
     return redirect('gestao_dashboard')
+
+
+@login_required
+def gestao_remover_vaga(request, slug):
+    if not request.user.is_staff:
+        return redirect('home')
+    
+    vaga = get_object_or_404(Vaga, slug=slug)
+    if request.method == 'POST':
+        vaga.delete()
+        messages.success(request, f"Vaga '{vaga.titulo}' removida com sucesso.")
+    
+    return redirect('gestao_dashboard')
