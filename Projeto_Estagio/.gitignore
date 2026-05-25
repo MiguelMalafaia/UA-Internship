@@ -17,3 +17,6 @@ __pycache__/
 
 # Configurações do VS Code
 .vscode/
+
+#txt com ifos de textosn utilizados
+textos.txt
