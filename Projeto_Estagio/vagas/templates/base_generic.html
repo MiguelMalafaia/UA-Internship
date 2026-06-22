@@ -273,12 +273,12 @@
  
                 <!-- Brand -->
                 <div class="col-12 col-md-4 col-lg-3">
-                    <a href="#" class="footer-brand">
+                    <a href="{% url 'home' %}" class="footer-brand">
                         <i class="bi bi-briefcase-fill"></i>
                         Portal de Estágios
                     </a>
                     <p class="footer-tagline">
-                        A plataforma que liga estudantes de Engenahria computacional a oportunidades de estágio.
+                        A plataforma que liga estudantes de Engenharia Computacional a oportunidades de estágio.
                     </p>
                 </div>
  
@@ -286,19 +286,16 @@
                 <div class="col-6 col-md-2">
                     <p class="footer-heading">Sobre</p>
                     <ul class="footer-links">
-                        <li><a href="#">A Plataforma</a></li>
-                        <li><a href="#">Equipa</a></li>
-                        <li><a href="#">Universidade</a></li>
+                        <li><a href="{% url 'sobre' %}">A Plataforma</a></li>
+                        <li><a href="https://www.ua.pt/pt/curso/477" target="_blank">Universidade de Aveiro</a></li>
                     </ul>
                 </div>
  
-                <!-- Apoio -->
+                <!-- Contacto -->
                 <div class="col-6 col-md-2">
-                    <p class="footer-heading">Apoio</p>
+                    <p class="footer-heading">Contacto</p>
                     <ul class="footer-links">
-                        <li><a href="#">FAQ</a></li>
-                        <li><a href="#">Contacto</a></li>
-                        <li><a href="#">Privacidade</a></li>
+                        <li><a href="mailto:filipecruz7@ua.pt">Email</a></li>
                     </ul>
                 </div>
  
@@ -306,17 +303,8 @@
                 <div class="col-6 col-md-2 col-lg-3 ms-lg-auto">
                     <p class="footer-social-title">Redes Sociais</p>
                     <div class="social-icons">
-                        <a href="#" aria-label="LinkedIn" title="LinkedIn">
+                        <a href="https://www.linkedin.com" target="_blank" aria-label="LinkedIn" title="LinkedIn">
                             <i class="bi bi-linkedin"></i>
-                        </a>
-                        <a href="#" aria-label="Instagram" title="Instagram">
-                            <i class="bi bi-instagram"></i>
-                        </a>
-                        <a href="#" aria-label="Facebook" title="Facebook">
-                            <i class="bi bi-facebook"></i>
-                        </a>
-                        <a href="#" aria-label="Twitter/X" title="Twitter/X">
-                            <i class="bi bi-twitter-x"></i>
                         </a>
                     </div>
                 </div>
@@ -329,10 +317,6 @@
         <div class="container">
             <div class="footer-bottom">
                 <p>© 2026 Portal de Estágios - Engenharia Computacional</p>
-                <div class="d-flex gap-3">
-                    <a href="#">Termos de Uso</a>
-                    <a href="#">Política de Privacidade</a>
-                </div>
             </div>
         </div>
     </footer>
@@ -340,4 +324,3 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
- 
