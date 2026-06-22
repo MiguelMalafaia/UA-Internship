@@ -43,6 +43,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -142,3 +143,10 @@ EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 # Para desenvolvimento
 #SITE_ID = 1
 PASSWORD_RESET_TIMEOUT = 86400  # 24 horas
+
+# Ativa o cabeçalho CSP
+SECURE_CSP_HEADERS = True
+
+# Define as diretivas
+CSP_DEFAULT_SRC = ("'self'",)
+CSP_SCRIPT_SRC = ("'self'", "https://jsdelivr.net")
