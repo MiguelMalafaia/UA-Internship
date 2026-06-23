@@ -28,6 +28,27 @@
         color: var(--curso-green);
         margin-bottom: 1rem;
     }
+
+    /* Estilos para a secção dos programadores */
+    .dev-card {
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .dev-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.06) !important;
+    }
+    .dev-avatar {
+        width: 90px;
+        height: 90px;
+        object-fit: cover;
+        border-radius: 50%;
+        background-color: #f0f2f5;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #19692c;
+        border: 3px solid #e8f5e9;
+    }
 </style>
 
 <div class="row justify-content-center fade-in">
@@ -37,8 +58,7 @@
             <h1 class="fw-bold mb-4" style="color: var(--curso-green);">Sobre Nós</h1>
 
             <p class="lead text-secondary mb-5">
-                Este site foi criado especificamente para unir o mundo empresarial aos alunos de Engenharia Computacional, facilitando o contacto direto, a partilha de talento e a criação de oportunidades de estágio.
- 
+                Este site foi criado especificamente para unir o world empresarial aos alunos de Engenharia Computacional, facilitando o contacto direto, a partilha de talento e a criação de oportunidades de estágio.
             </p>
             <p class="lead text-secondary mb-5">
                 Engenharia Computacional é uma oferta educativa única em Portugal, que integra física, matemática e informática numa formação. O objetivo é formar profissionais capazes de desenvolver e utilizar software para estudar, modelar e simular fenómenos naturais — articulando ciência de fundo com as ferramentas computacionais mais avançadas da atualidade.
@@ -64,40 +84,93 @@
                     <div class="p-4 border rounded-4 bg-light h-100">
                         <div class="feature-icon">🤖</div>
                         <h5 class="fw-bold">IA & Machine Learning</h5>
-                        <p class="small text-muted mb-0">Domínio de ferramentas modernas de Inteligência
-                            Artificial e algoritmos avançados.</p>
+                        <p class="small text-muted mb-0">Domínio de ferramentas modernas de Inteligência Artificial e algoritmos avançados.</p>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="p-4 border rounded-4 bg-light h-100">
                         <div class="feature-icon">📈</div>
                         <h5 class="fw-bold">Modelação</h5>
-                        <p class="small text-muted mb-0">Único curso em Portugal a formar profissionais em
-                            simulação e modelação de processos.</p>
+                        <p class="small text-muted mb-0">Único curso em Portugal a formar profissionais em simulação e modelação de processos.</p>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="p-4 border rounded-4 bg-light h-100">
                         <div class="feature-icon">💻</div>
                         <h5 class="fw-bold">Programação</h5>
-                        <p class="small text-muted mb-0">Sólidas bases em Python, C++, Java e SQL para
-                            aplicações industriais e científicas.</p>
+                        <p class="small text-muted mb-0">Sólidas bases em Python, C++, Java e SQL para aplicações industriais e científicas.</p>
                     </div>
                 </div>
             </div>
 
-            <div class="text-center p-5 rounded-4 border shadow-sm"
+            <div class="text-center p-5 rounded-4 border shadow-sm mb-5"
                 style="background-color: var(--curso-green-light);">
                 <h4 class="fw-bold text-success mb-3">Queres saber mais sobre o curso?</h4>
-                <p class="mb-4 text-secondary">Consulta o plano de estudos detalhado e requisitos oficiais no
-                    portal da UA.</p>
+                <p class="mb-4 text-secondary">Consulta o plano de estudos detalhado e requisitos oficiais no portal da UA.</p>
                 <a href="https://www.ua.pt/pt/curso/477" target="_blank"
                     class="btn btn-success btn-sm rounded-pill px-5 shadow fw-bold">
                     Página Oficial
                 </a>
             </div>
-        </div>
 
+            <hr class="my-5 opacity-10">
+
+            <div class="mb-2">
+                <h4 class="fw-bold text-center text-dark mb-4">Desenvolvido por</h4>
+                <div class="row justify-content-center g-4">
+                    
+                    <div class="col-md-5">
+                        <div class="card dev-card border rounded-4 shadow-sm p-4 text-center h-100 bg-white">
+                            <div class="mb-3">
+                                <img src="/media/desenvolvedores/filipe.jpeg" class="dev-avatar" alt="Filipe Cruz">
+                            </div>
+                            <h5 class="fw-bold text-dark mb-3">Filipe Cruz</h5>
+                            
+                            <div class="d-flex justify-content-center gap-2 mb-3">
+                                <a href="https://www.linkedin.com/in/filipe-cruzz/" target="_blank" class="btn btn-sm btn-outline-dark rounded-pill px-3" title="LinkedIn">
+                                    LinkedIn
+                                </a>
+                                <a href="https://github.com/FilipeCruz7" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-3" title="GitHub">
+                                    GitHub
+                                </a>
+                            </div>
+
+                            <div class="mt-2">
+                                <a href="mailto:filipecruz7@ua.pt" class="text-success text-decoration-none small fw-semibold" title="Enviar Email">
+                                    📩 filipecruz7@ua.pt
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-5">
+                        <div class="card dev-card border rounded-4 shadow-sm p-4 text-center h-100 bg-white">
+                            <div class="mb-3">
+                                <div class="dev-avatar">
+                                    <span class="fs-2 fw-bold">M</span> </div>
+                            </div>
+                            <h5 class="fw-bold text-dark mb-3">Miguel Malafaia</h5>
+                            
+                            <div class="d-flex justify-content-center gap-2 mb-3">
+                                <a href="https://linkedin.com/in/perfil-colega" target="_blank" class="btn btn-sm btn-outline-dark rounded-pill px-3" title="LinkedIn">
+                                    LinkedIn
+                                </a>
+                                <a href="https://github.com/github-colega" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-3" title="GitHub">
+                                    GitHub
+                                </a>
+                            </div>
+
+                            <div class="mt-2">
+                                <a href="mailto:email-colega@ua.pt" class="text-success text-decoration-none small fw-semibold" title="Enviar Email">
+                                    📩 malafaia@ua.pt
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            </div>
     </div>
 </div>
 

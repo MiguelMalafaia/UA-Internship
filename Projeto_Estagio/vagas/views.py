@@ -7,36 +7,38 @@ import re # Função para verificar se os dados introduzidos estão de acordo co
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from django.core.paginator import Paginator
 
 
 @login_required
 def lista_vagas(request):
-    # Começamos com todas as vagas
     vagas = Vaga.objects.all().order_by('-data_publicacao')
 
-    # IMPORTANTE: Captura LISTAS em vez de valores únicos para as checkboxes
     search = request.GET.get('search', '')
-    tipos_selecionados = request.GET.getlist('tipo')   # Captura todos os 'tipo' selecionados
-    regimes_selecionados = request.GET.getlist('regime') # Captura todos os 'regime' selecionados
+    tipos_selecionados = request.GET.getlist('tipo')
+    regimes_selecionados = request.GET.getlist('regime')
 
-    # 1. Filtro de Texto
     if search:
         vagas = vagas.filter(titulo__icontains=search) | vagas.filter(empresa__icontains=search)
 
-    # 2. Filtro de Tipo (Usamos __in para listas)
     if tipos_selecionados:
         vagas = vagas.filter(tipo__in=tipos_selecionados)
 
-    # 3. Filtro de Regime (Usamos __in para listas)
     if regimes_selecionados:
         vagas = vagas.filter(regime__in=regimes_selecionados)
 
+    # Paginação
+    paginator = Paginator(vagas, 9)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
     return render(request, 'vagas/lista.html', {
-        'vagas': vagas,
-        # Opcional: podes passar as listas explicitamente se o request.GET falhar no HTML
+        'vagas': page_obj,
+        'page_obj': page_obj,
         'tipos_selecionados': tipos_selecionados,
         'regimes_selecionados': regimes_selecionados,
     })
+   
 
 @login_required
 def detalhe_vaga(request, slug):
@@ -215,11 +217,10 @@ def toggle_favorito(request, slug):
     favorito, criado = VagaFavorita.objects.get_or_create(utilizador=request.user, vaga=vaga)
     
     if not criado:
-        # Já era favorito, então remove
         favorito.delete()
     
-    # Redireciona de volta para a página onde estava
-    return redirect(request.META.get('HTTP_REFERER', 'home'))
+    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER', 'home')
+    return redirect(next_url)
 
 
 @login_required

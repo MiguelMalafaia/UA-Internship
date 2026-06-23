@@ -65,15 +65,31 @@
         <div class="col-lg-9">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h2 class="fw-bold">Vagas Disponíveis</h2>
-                <span class="badge bg-white text-dark shadow-sm p-2 px-3 rounded-pill">{{ vagas.count }} resultados</span>
+                <span class="badge bg-white text-dark shadow-sm p-2 px-3 rounded-pill">{{ total_vagas }} resultados</span>
             </div>
 
             <div class="row">
                 {% for vaga in vagas %}
                 <div class="col-md-6 col-xl-4 mb-4">
                     <div class="card h-100 border-0 shadow-sm p-3" style="border-radius: 20px;">
-                        <div class="d-flex justify-content-between">
+                        <div class="d-flex justify-content-between align-items-center">
                             <span class="text-muted small">{{ vaga.data_publicacao|date:"d M" }}</span>
+                            {% if user.is_authenticated and user.tipo != 'empresa' %}
+                                <form action="{% url 'toggle_favorito' vaga.slug %}" method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="btn btn-link p-0 border-0 btn-favorito" title="Favorito">
+                                        {% if vaga in favoritos %}
+                                            <i class="bi bi-heart-fill text-danger"></i>
+                                        {% else %}
+                                            <i class="bi bi-heart text-danger"
+                                               onmouseover="this.className='bi bi-heart-fill text-danger'"
+                                               onmouseout="this.className='bi bi-heart text-danger'">
+                                            </i>
+                                        {% endif %}
+                                    </button>
+                                </form>
+                            {% endif %}
                         </div>
                         
                         <div class="mt-3">
@@ -113,6 +129,45 @@
                 </div>
                 {% endfor %}
             </div>
+
+            {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="d-flex justify-content-center mt-4">
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link rounded-circle mx-1 text-success border-0 shadow-sm"
+                               href="?page={{ page_obj.previous_page_number }}{% for tipo in tipos_selecionados %}&tipo={{ tipo }}{% endfor %}{% for regime in regimes_selecionados %}&regime={{ regime }}{% endfor %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">
+                                ‹
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if num == page_obj.number %}
+                            <li class="page-item">
+                                <span class="page-link rounded-circle mx-1 bg-success border-0 text-white fw-bold">{{ num }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link rounded-circle mx-1 text-success border-0 shadow-sm"
+                                   href="?page={{ num }}{% for tipo in tipos_selecionados %}&tipo={{ tipo }}{% endfor %}{% for regime in regimes_selecionados %}&regime={{ regime }}{% endfor %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">
+                                    {{ num }}
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link rounded-circle mx-1 text-success border-0 shadow-sm"
+                               href="?page={{ page_obj.next_page_number }}{% for tipo in tipos_selecionados %}&tipo={{ tipo }}{% endfor %}{% for regime in regimes_selecionados %}&regime={{ regime }}{% endfor %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">
+                                ›
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
         </div>
     </div>
 </div>
@@ -125,6 +180,7 @@
     .btn-outline-success { color: #19692c; border-color: #19692c; }
     .btn-outline-success:hover { background-color: #19692c; color: #fff; }
     .form-check-input:checked { background-color: #19692c; border-color: #19692c; }
+    .page-link { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; }
 </style>
 
 {% endblock %}
